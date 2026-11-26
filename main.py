@@ -46,9 +46,9 @@ def read_root():
     return "<h1>Stay Informed App Backend Running</h1><p>Frontend template not found.</p>"
 
 @app.get("/api/news/{topic}")
-def get_news(topic: str):
+def get_news(topic: str, day: int = 0):
     topic = topic.lower()
-    articles = fetch_topic_news(topic)
+    articles = fetch_topic_news(topic, day_offset=day)
     
     enriched = []
     for art in articles:
@@ -57,7 +57,7 @@ def get_news(topic: str):
             **art,
             "analysis": analysis
         })
-    return {"topic": topic, "articles": enriched}
+    return {"topic": topic, "day": day, "articles": enriched}
 
 @app.get("/api/daily-report")
 def get_daily_report():

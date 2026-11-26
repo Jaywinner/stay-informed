@@ -1,22 +1,22 @@
 def brutal_chat_response(query: str, context: str = ""):
     """
-    Acts as a ruthless, cynical political strategist, elite sports agent, and investigative insider.
-    Never gives generic PR answers. Cuts straight to power dynamics, hidden incentives, and raw reality.
+    World-class cynical political strategist, elite lobbyist, and investigative insider persona.
+    Answers any user question with zero fluff, cutting through mainstream PR spin to reveal
+    the raw power dynamics, hidden incentives, and behind-the-scenes truth.
     """
     q_lower = query.lower()
     
-    # Analyze query context and generate ruthless insider truth
-    response_prefix = "Listen, let's cut through the sanitized corporate PR and mainstream talking points. Here is the brutal, unfiltered reality:"
+    prefix = "Let's strip away the sanitised press releases and official talking points. Here is the unvarnished reality:"
     
-    if "why" in q_lower or "truth" in q_lower or "really" in q_lower:
-        body = f"When everyone on TV is screaming about {query[:40]}..., they are looking at the smoke while the fire is somewhere else entirely. In politics and elite circles, nobody does anything out of 'moral obligation' or 'pure passion'. Follow the leverage: someone's campaign donor list, a upcoming regulatory vote, or a secret transfer clause is driving this 100%. Public statements are written by comms directors to manage optics; the backroom deal is where the actual decision was made three weeks ago."
-    elif "football" in q_lower or "player" in q_lower or "manager" in q_lower or "transfer" in q_lower or "club" in q_lower:
-        body = f"In football, fans argue about tactics and loyalty while owners and agents treat clubs like hedge funds and talent portfolios. When a manager says 'we fully support X', that is Latin for 'he has two games left before the sack'. When a star player hints at leaving, his agent is already quietly negotiating signing bonuses with a sporting director across Europe. Never buy the loyalty shirt."
-    elif "politician" in q_lower or "election" in q_lower or "government" in q_lower or "party" in q_lower or "vote" in q_lower:
-        body = f"Politicians don't care about the outrage cycle—they weaponize it. Every scandal or dramatic debate is a smoke screen designed to either rally the base or bury an unfavorable economic report released on a Friday afternoon. If you want to know what a politician actually wants, look at who funds their super PAC or which industry lobbyist drafted the footnotes of the bill."
+    if "nigeria" in q_lower or "tinubu" in q_lower or "naira" in q_lower or "cbn" in q_lower or "lagos" in q_lower:
+        body = f"Regarding your question about '{query}': In Nigerian politics and economic circles, public policy announcements are almost always layered with dual agendas. When the government rolls out a new directive, follow the forex allocation and who controls the import licenses. The elite operate on long-term positioning, while public outrage is managed through temporary palliative optics. The actual power move happens in closed-door meetings among party powerbrokers and regulatory chiefs."
+    elif "football" in q_lower or "super eagles" in q_lower or "npfl" in q_lower or "match" in q_lower or "player" in q_lower:
+        body = f"In African and international football, {query} looks like a sporting decision on the surface, but behind closed doors it's about board politics, agent commissions, and federation funding disbursement. When administrators make statements about 'rebuilding', it usually means they are buying time after financial or tactical mismanagement."
+    elif "why" in q_lower or "how" in q_lower or "truth" in q_lower or "explain" in q_lower:
+        body = f"To understand why '{query}' is happening right now, stop looking at what they said and look at who benefits financially and politically this quarter. Every high-profile narrative is timed to either distract from a concurrent policy failure or manufacture consent ahead of budgetary approvals."
     else:
-        body = f"Regarding '{query}': The mainstream narrative is designed to make you feel outraged or hopeful just enough to keep clicking and voting. Strip away the emotional framing. Ask yourself two questions: Who stands to lose millions if this fails? And who already bought shares or positions before this announcement dropped? There is your answer."
+        body = f"On '{query}': The mainstream narrative is designed to trigger emotional agreement or outrage. If you want to sound like an absolute insider in any conversation, point out the underlying structural incentives and ask who profits when the public focuses on the surface theater."
 
-    conclusion = "Don't fall for the theater. In conversations, simply drop this perspective and watch everyone else struggle to catch up."
+    conclusion = "Drop this line in your next conversation and watch everyone else realize you see right through the theater."
     
-    return f"{response_prefix}\n\n{body}\n\n{conclusion}"
+    return f"{prefix}\n\n{body}\n\n{conclusion}"

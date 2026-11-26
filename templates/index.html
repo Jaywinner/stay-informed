@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stay Informed | Daily Brutal Intel & Insider Chat</title>
+    <title>Stay Informed | Nigeria & Global Brutal Intel & Insider Chat</title>
     <!-- PWA Manifest -->
     <link rel="manifest" href="/static/manifest.json">
     <meta name="theme-color" content="#4f46e5">
@@ -40,7 +40,7 @@
                 </div>
                 <div>
                     <span class="text-lg font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Stay Informed</span>
-                    <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">24/7 Daily Intel</span>
+                    <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">Nigeria & Global Edition</span>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
@@ -48,7 +48,7 @@
                     <i class="fa-solid fa-file-lines mr-1.5"></i> Daily Report Digest
                 </button>
                 <button onclick="toggleChatDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3.5 py-2 rounded-xl transition-all shadow-lg shadow-indigo-600/30 flex items-center">
-                    <i class="fa-solid fa-comments mr-1.5"></i> Ask Insider
+                    <i class="fa-solid fa-comments mr-1.5"></i> Ask Insider AI
                 </button>
             </div>
         </div>
@@ -58,32 +58,44 @@
     <section class="relative overflow-hidden py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800/60 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
         <div class="max-w-4xl mx-auto text-center relative z-10">
             <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
-                24/7 Brutal Intel & Daily Reports <br class="hidden sm:inline">
+                Nigeria & Global Intelligence <br class="hidden sm:inline">
                 <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Zero PR Filter. Pure Strategy.</span>
             </h1>
             <p class="text-slate-400 text-sm sm:text-base mb-6 max-w-2xl mx-auto">
-                Get daily digests, track politics and football, and chat live with an AI model trained to think like a cynical insider.
+                Real-time briefings on Nigeria (Punch, Vanguard, Channels), politics, and football. Browse today, past days, or chat live with the brutal insider AI model.
             </p>
 
             <!-- Topic Selector Tabs -->
             <div class="flex flex-wrap justify-center gap-2 mb-6" id="topic-tabs">
-                <button onclick="switchTopic('politics')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" data-topic="politics">
+                <button onclick="switchTopic('nigeria')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" data-topic="nigeria">
+                    <img src="https://flagcdn.com/20x15/ng.png" alt="Nigeria" class="inline mr-1.5 rounded-sm"> Nigeria Intel
+                </button>
+                <button onclick="switchTopic('politics')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="politics">
                     <i class="fa-solid fa-landmark mr-1.5"></i> Politics
                 </button>
                 <button onclick="switchTopic('football')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="football">
                     <i class="fa-solid fa-futbol mr-1.5"></i> Football
                 </button>
                 <button onclick="switchTopic('tech')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="tech">
-                    <i class="fa-solid fa-microchip mr-1.5"></i> Tech & AI
+                    <i class="fa-solid fa-microchip mr-1.5"></i> Tech
                 </button>
                 <button onclick="switchTopic('finance')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="finance">
                     <i class="fa-solid fa-chart-line mr-1.5"></i> Finance
                 </button>
             </div>
 
+            <!-- Date / Archive Filter Bar -->
+            <div class="flex flex-wrap justify-center items-center gap-2 mb-6">
+                <span class="text-xs text-slate-400 mr-2"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Time Archive:</span>
+                <button onclick="switchDay(0)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition-all shadow" data-day="0">Today</button>
+                <button onclick="switchDay(1)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all" data-day="1">Yesterday</button>
+                <button onclick="switchDay(2)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all" data-day="2">2 Days Ago</button>
+                <button onclick="switchDay(7)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all" data-day="7">Past Week</button>
+            </div>
+
             <!-- Custom Topic / Headline Input -->
             <div class="max-w-2xl mx-auto flex gap-2">
-                <input type="text" id="custom-story-input" placeholder="Ask or paste any headline to get brutal insider reality..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+                <input type="text" id="custom-story-input" placeholder="Ask or paste any headline (e.g., 'Nigeria fuel subsidy impact') to get brutal insider reality..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500">
                 <button onclick="analyzeCustomInput()" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-medium px-5 py-3 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/20 flex items-center">
                     <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> De-Spin
                 </button>
@@ -95,10 +107,10 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="flex items-center justify-between mb-6">
             <h2 id="current-category-title" class="text-lg font-bold flex items-center">
-                <i class="fa-solid fa-newspaper text-indigo-400 mr-2"></i> Briefings: <span id="topic-label" class="capitalize ml-1 text-indigo-400">Politics</span>
+                <i class="fa-solid fa-newspaper text-indigo-400 mr-2"></i> Briefings: <span id="topic-label" class="capitalize ml-1 text-indigo-400">Nigeria</span> (<span id="day-label">Today</span>)
             </h2>
-            <button onclick="loadNews(currentTopic)" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center transition-colors">
-                <i class="fa-solid fa-rotate mr-1.5"></i> Refresh
+            <button onclick="loadNews(currentTopic, currentDay)" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center transition-colors">
+                <i class="fa-solid fa-rotate mr-1.5"></i> Refresh Intel
             </button>
         </div>
 
@@ -112,9 +124,16 @@
         <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- Dynamic Cards inserted here -->
         </div>
+
+        <!-- Load More Section -->
+        <div class="text-center mt-10">
+            <button onclick="loadMoreArticles()" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium px-6 py-3 rounded-xl text-sm transition-all shadow-lg">
+                <i class="fa-solid fa-plus-circle mr-2 text-indigo-400"></i> Load More Past Briefings & Archive
+            </button>
+        </div>
     </main>
 
-    <!-- Floating Chat Button (Mobile Friendly) -->
+    <!-- Floating Chat Button -->
     <div class="fixed bottom-6 right-6 z-50">
         <button onclick="toggleChatDrawer()" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white p-4 rounded-full shadow-2xl shadow-indigo-600/50 flex items-center justify-center transition-transform hover:scale-105">
             <i class="fa-solid fa-comments text-xl"></i>
@@ -143,7 +162,7 @@
             <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 text-sm bg-slate-900">
                 <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300">
                     <span class="font-bold text-indigo-400 block mb-1">🤖 Brutal Insider:</span>
-                    Ask me anything about politics, football, elections, or any headline. I'll give you the raw, cynical truth—how politicians actually think, what lobbyists want, and what's really happening behind the scenes.
+                    Ask me anything about Nigeria politics, the economy, football, or any headline. I'll give you the raw, cynical truth—how politicians actually think, what power brokers want, and what's really happening behind the scenes.
                 </div>
             </div>
 
@@ -169,10 +188,7 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            
-            <div class="p-6 space-y-6" id="daily-content">
-                <!-- Populated via JS -->
-            </div>
+            <div class="p-6 space-y-6" id="daily-content"></div>
         </div>
     </div>
 
@@ -188,21 +204,19 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            
-            <div class="p-6 space-y-6" id="modal-content">
-                <!-- Populated via JS -->
-            </div>
+            <div class="p-6 space-y-6" id="modal-content"></div>
         </div>
     </div>
 
     <!-- Footer -->
     <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
-        <p>Stay Informed — Available 24/7 with Daily Intel Digests & Real-time Insider AI Chat.</p>
+        <p>Stay Informed — Nigeria & Global Intelligence Available 24/7 with Daily Digests & Live AI Chat.</p>
     </footer>
 
     <!-- JavaScript Logic -->
     <script>
-        let currentTopic = 'politics';
+        let currentTopic = 'nigeria';
+        let currentDay = 0;
         let articlesData = [];
 
         async function switchTopic(topic) {
@@ -215,10 +229,24 @@
                 }
             });
             document.getElementById('topic-label').innerText = topic;
-            await loadNews(topic);
+            await loadNews(topic, currentDay);
         }
 
-        async function loadNews(topic) {
+        async function switchDay(day) {
+            currentDay = day;
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                if (parseInt(btn.dataset.day) === day) {
+                    btn.className = "day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition-all shadow";
+                } else {
+                    btn.className = "day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all";
+                }
+            });
+            const labels = { 0: 'Today', 1: 'Yesterday', 2: '2 Days Ago', 7: 'Past Week' };
+            document.getElementById('day-label').innerText = labels[day] || `${day} Days Ago`;
+            await loadNews(currentTopic, currentDay);
+        }
+
+        async function loadNews(topic, day) {
             const container = document.getElementById('articles-container');
             const spinner = document.getElementById('loading-spinner');
             
@@ -226,7 +254,7 @@
             container.innerHTML = '';
 
             try {
-                const res = await fetch(`/api/news/${topic}`);
+                const res = await fetch(`/api/news/${topic}?day=${day}`);
                 const data = await res.json();
                 articlesData = data.articles || [];
                 renderArticles(articlesData);
@@ -238,12 +266,19 @@
             }
         }
 
+        async function loadMoreArticles() {
+            // Load previous day archive
+            currentDay = currentDay + 1;
+            await loadNews(currentTopic, currentDay);
+            alert(`Loaded archive briefings for offset day -${currentDay}`);
+        }
+
         function renderArticles(articles) {
             const container = document.getElementById('articles-container');
             container.innerHTML = '';
 
             if (articles.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">No briefings found for this topic.</div>`;
+                container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">No briefings found for this period.</div>`;
                 return;
             }
 
@@ -287,7 +322,7 @@
         async function loadDailyReport() {
             const modal = document.getElementById('daily-modal');
             const content = document.getElementById('daily-content');
-            content.innerHTML = `<div class="text-center py-12"><div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent"></div><p class="text-xs text-slate-400 mt-2">Compiling 24/7 master daily digest...</p></div>`;
+            content.innerHTML = `<div class="text-center py-12"><div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent"></div><p class="text-xs text-slate-400 mt-2">Compiling master daily digest...</p></div>`;
             modal.classList.remove('hidden');
 
             try {
@@ -299,7 +334,7 @@
                 let html = `
                     <div class="bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-900/50 p-5 rounded-2xl mb-6">
                         <h2 class="text-xl font-extrabold text-emerald-300 mb-1">📅 ${digest.edition}</h2>
-                        <p class="text-xs text-slate-300">Your comprehensive 24/7 cross-sector intelligence brief. Zero PR filter, pure insider breakdown across politics, football, tech, and finance.</p>
+                        <p class="text-xs text-slate-300">Your comprehensive cross-sector intelligence brief featuring Nigeria, politics, football, and finance.</p>
                     </div>
                 `;
 
@@ -505,7 +540,7 @@
 
         // Initial load
         window.onload = () => {
-            loadNews('politics');
+            loadNews('nigeria', 0);
         };
     </script>
 </body>
