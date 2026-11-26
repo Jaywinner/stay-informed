@@ -67,7 +67,7 @@ def analyze_article(title: str, summary: str, source: str, topic: str):
         "overview": overview,
         "spin": spin,
         "gainers": gainers_losers["gain"],
-        "losers": gainers_losers["losers"],
+        "losers": gainers_losers["lose"],
         "brutal_truth": brutal_truth,
         "cheat_sheet": cheat_sheet
     }
