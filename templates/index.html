@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stay Informed | Daily Brutal Intel & Insider Chat</title>
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white pb-24">
+
+    <!-- Top Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-brain text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Stay Informed</span>
+                    <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">24/7 Daily Intel</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="loadDailyReport()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium text-xs px-3.5 py-2 rounded-xl transition-all shadow-lg shadow-emerald-600/30 flex items-center">
+                    <i class="fa-solid fa-file-lines mr-1.5"></i> Daily Report Digest
+                </button>
+                <button onclick="toggleChatDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3.5 py-2 rounded-xl transition-all shadow-lg shadow-indigo-600/30 flex items-center">
+                    <i class="fa-solid fa-comments mr-1.5"></i> Ask Insider
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800/60 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
+                24/7 Brutal Intel & Daily Reports <br class="hidden sm:inline">
+                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Zero PR Filter. Pure Strategy.</span>
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base mb-6 max-w-2xl mx-auto">
+                Get daily digests, track politics and football, and chat live with an AI model trained to think like a cynical insider.
+            </p>
+
+            <!-- Topic Selector Tabs -->
+            <div class="flex flex-wrap justify-center gap-2 mb-6" id="topic-tabs">
+                <button onclick="switchTopic('politics')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" data-topic="politics">
+                    <i class="fa-solid fa-landmark mr-1.5"></i> Politics
+                </button>
+                <button onclick="switchTopic('football')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="football">
+                    <i class="fa-solid fa-futbol mr-1.5"></i> Football
+                </button>
+                <button onclick="switchTopic('tech')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="tech">
+                    <i class="fa-solid fa-microchip mr-1.5"></i> Tech & AI
+                </button>
+                <button onclick="switchTopic('finance')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="finance">
+                    <i class="fa-solid fa-chart-line mr-1.5"></i> Finance
+                </button>
+            </div>
+
+            <!-- Custom Topic / Headline Input -->
+            <div class="max-w-2xl mx-auto flex gap-2">
+                <input type="text" id="custom-story-input" placeholder="Ask or paste any headline to get brutal insider reality..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+                <button onclick="analyzeCustomInput()" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-medium px-5 py-3 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/20 flex items-center">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> De-Spin
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex items-center justify-between mb-6">
+            <h2 id="current-category-title" class="text-lg font-bold flex items-center">
+                <i class="fa-solid fa-newspaper text-indigo-400 mr-2"></i> Briefings: <span id="topic-label" class="capitalize ml-1 text-indigo-400">Politics</span>
+            </h2>
+            <button onclick="loadNews(currentTopic)" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center transition-colors">
+                <i class="fa-solid fa-rotate mr-1.5"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading-spinner" class="hidden text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent"></div>
+            <p class="text-slate-400 text-sm mt-3">Consulting cynical strategists & uncovering truth...</p>
+        </div>
+
+        <!-- Articles Container -->
+        <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Dynamic Cards inserted here -->
+        </div>
+    </main>
+
+    <!-- Floating Chat Button (Mobile Friendly) -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button onclick="toggleChatDrawer()" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white p-4 rounded-full shadow-2xl shadow-indigo-600/50 flex items-center justify-center transition-transform hover:scale-105">
+            <i class="fa-solid fa-comments text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Chat Drawer -->
+    <div id="chat-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex justify-end">
+        <div class="bg-slate-900 border-l border-slate-800 w-full max-w-lg h-full flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-indigo-600 p-1.5 rounded-lg text-white">
+                        <i class="fa-solid fa-user-secret"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm">Brutal Insider AI Model</h3>
+                        <p class="text-xs text-emerald-400">Online 24/7 • Zero PR Filter</p>
+                    </div>
+                </div>
+                <button onclick="toggleChatDrawer()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 text-sm bg-slate-900">
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300">
+                    <span class="font-bold text-indigo-400 block mb-1">🤖 Brutal Insider:</span>
+                    Ask me anything about politics, football, elections, or any headline. I'll give you the raw, cynical truth—how politicians actually think, what lobbyists want, and what's really happening behind the scenes.
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Ask for clarification or behind-the-scenes truth..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-3 rounded-xl text-sm font-medium transition-all shadow-lg shadow-indigo-600/20">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Digest Modal -->
+    <div id="daily-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+            <div class="sticky top-0 bg-slate-900/90 backdrop-blur border-b border-slate-800 p-6 flex items-center justify-between z-10">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">24/7 Digest</span>
+                    <span id="daily-date" class="text-xs text-slate-400">Date</span>
+                </div>
+                <button onclick="closeDailyModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y-6" id="daily-content">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Deep Dive Modal -->
+    <div id="modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+            <div class="sticky top-0 bg-slate-900/90 backdrop-blur border-b border-slate-800 p-6 flex items-center justify-between z-10">
+                <div class="flex items-center space-x-2">
+                    <span id="modal-source" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">Source</span>
+                    <span id="modal-topic" class="text-xs text-slate-400 uppercase tracking-wider">Topic</span>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y-6" id="modal-content">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        <p>Stay Informed — Available 24/7 with Daily Intel Digests & Real-time Insider AI Chat.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let currentTopic = 'politics';
+        let articlesData = [];
+
+        async function switchTopic(topic) {
+            currentTopic = topic;
+            document.querySelectorAll('.topic-btn').forEach(btn => {
+                if (btn.dataset.topic === topic) {
+                    btn.className = "topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30";
+                } else {
+                    btn.className = "topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800";
+                }
+            });
+            document.getElementById('topic-label').innerText = topic;
+            await loadNews(topic);
+        }
+
+        async function loadNews(topic) {
+            const container = document.getElementById('articles-container');
+            const spinner = document.getElementById('loading-spinner');
+            
+            spinner.classList.remove('hidden');
+            container.innerHTML = '';
+
+            try {
+                const res = await fetch(`/api/news/${topic}`);
+                const data = await res.json();
+                articlesData = data.articles || [];
+                renderArticles(articlesData);
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<div class="col-span-full text-center py-10 text-rose-400">Failed to load news intelligence. Please try again.</div>`;
+            } finally {
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function renderArticles(articles) {
+            const container = document.getElementById('articles-container');
+            container.innerHTML = '';
+
+            if (articles.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">No briefings found for this topic.</div>`;
+                return;
+            }
+
+            articles.forEach((art, index) => {
+                const analysis = art.analysis;
+                const card = document.createElement('div');
+                card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-500/50 transition-all shadow-xl group";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
+                            <span class="px-2.5 py-1 rounded-full bg-slate-800 text-indigo-300 font-medium">${art.source}</span>
+                            <span><i class="fa-regular fa-clock mr-1"></i> ${art.published}</span>
+                        </div>
+                        <h3 class="font-bold text-base mb-2 group-hover:text-indigo-300 transition-colors leading-snug">${art.title}</h3>
+                        <p class="text-slate-400 text-xs sm:text-sm mb-4 line-clamp-3">${art.summary}</p>
+                    </div>
+                    
+                    <div class="pt-3 border-t border-slate-800/80 mt-auto">
+                        <div class="bg-indigo-950/40 border border-indigo-900/50 rounded-xl p-3 mb-3">
+                            <div class="text-xs font-semibold text-indigo-400 mb-1 flex items-center">
+                                <i class="fa-solid fa-eye-slash mr-1.5"></i> Brutal Reality Preview
+                            </div>
+                            <p class="text-xs text-slate-300 line-clamp-2">${analysis.brutal_truth}</p>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <a href="${art.link}" target="_blank" class="text-xs text-slate-400 hover:text-slate-200 flex items-center transition-colors">
+                                <i class="fa-solid fa-external-link-alt mr-1"></i> Source
+                            </a>
+                            <button onclick="openModal(${index})" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3.5 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20 flex items-center">
+                                <i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i> Full De-Spin
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function loadDailyReport() {
+            const modal = document.getElementById('daily-modal');
+            const content = document.getElementById('daily-content');
+            content.innerHTML = `<div class="text-center py-12"><div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent"></div><p class="text-xs text-slate-400 mt-2">Compiling 24/7 master daily digest...</p></div>`;
+            modal.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/daily-report');
+                const digest = await res.json();
+                
+                document.getElementById('daily-date').innerText = digest.date;
+
+                let html = `
+                    <div class="bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-900/50 p-5 rounded-2xl mb-6">
+                        <h2 class="text-xl font-extrabold text-emerald-300 mb-1">📅 ${digest.edition}</h2>
+                        <p class="text-xs text-slate-300">Your comprehensive 24/7 cross-sector intelligence brief. Zero PR filter, pure insider breakdown across politics, football, tech, and finance.</p>
+                    </div>
+                `;
+
+                digest.sections.forEach(sec => {
+                    html += `<div class="mb-8"><h3 class="text-lg font-bold text-indigo-400 mb-4 border-b border-slate-800 pb-2"><i class="fa-solid fa-layer-group mr-2"></i> ${sec.topic}</h3><div class="space-y-4">`;
+                    sec.items.forEach(item => {
+                        html += `
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                                    <span class="font-semibold text-indigo-300">${item.source}</span>
+                                    <a href="${item.link}" target="_blank" class="text-indigo-400 hover:underline"><i class="fa-solid fa-link mr-1"></i> Original Link</a>
+                                </div>
+                                <h4 class="font-bold text-sm mb-1">${item.title}</h4>
+                                <p class="text-xs text-slate-400 mb-3">${item.summary}</p>
+                                <div class="bg-indigo-950/40 border border-indigo-900/40 p-3 rounded-lg text-xs text-slate-300">
+                                    <strong class="text-indigo-400 block mb-1">🕵️ Brutal Reality Check:</strong>
+                                    ${item.analysis.brutal_truth}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += `</div></div>`;
+                });
+
+                content.innerHTML = html;
+            } catch (err) {
+                console.error(err);
+                content.innerHTML = `<p class="text-rose-400 text-center py-10">Failed to generate daily report.</p>`;
+            }
+        }
+
+        function closeDailyModal() {
+            document.getElementById('daily-modal').classList.add('hidden');
+        }
+
+        async function analyzeCustomInput() {
+            const input = document.getElementById('custom-story-input');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const container = document.getElementById('articles-container');
+            const spinner = document.getElementById('loading-spinner');
+            
+            spinner.classList.remove('hidden');
+            container.innerHTML = '';
+
+            try {
+                const res = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: val,
+                        summary: `Custom user-submitted briefing query regarding: ${val}`,
+                        source: 'User Intel Query',
+                        topic: currentTopic,
+                        link: '#'
+                    })
+                });
+                const data = await res.json();
+                articlesData = [data, ...articlesData];
+                renderArticles(articlesData);
+                input.value = '';
+            } catch (err) {
+                console.error(err);
+                alert('Analysis failed');
+            } finally {
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function openModal(index) {
+            const art = articlesData[index];
+            const analysis = art.analysis;
+            
+            document.getElementById('modal-source').innerText = art.source;
+            document.getElementById('modal-topic').innerText = art.topic;
+
+            const content = document.getElementById('modal-content');
+            content.innerHTML = `
+                <div>
+                    <h2 class="text-lg font-bold mb-2">${art.title}</h2>
+                    <a href="${art.link}" target="_blank" class="text-xs text-indigo-400 hover:underline flex items-center mb-4">
+                        <i class="fa-solid fa-link mr-1"></i> Read original article on ${art.source}
+                    </a>
+                    <p class="text-xs sm:text-sm text-slate-300 bg-slate-950 p-4 rounded-xl border border-slate-800">${art.summary}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center">
+                            <i class="fa-solid fa-masks-theater mr-2"></i> The PR Spin
+                        </h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">${analysis.spin}</p>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center">
+                            <i class="fa-solid fa-scale-balanced mr-2"></i> Cui Bono (Gain & Loss)
+                        </h4>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-2"><strong class="text-emerald-300">Gain:</strong> ${analysis.gainers}</p>
+                        <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-rose-300">Loss:</strong> ${analysis.losers}</p>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-950/30 border border-indigo-900/50 p-5 rounded-xl">
+                    <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2 flex items-center">
+                        <i class="fa-solid fa-user-secret mr-2"></i> Brutal Reality & Behind The Truth
+                    </h4>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${analysis.brutal_truth}</p>
+                </div>
+
+                <div class="bg-slate-950 p-5 rounded-xl border border-slate-800">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center">
+                            <i class="fa-solid fa-comments mr-2"></i> Conversation Cheat Sheet
+                        </h4>
+                        <button onclick="copyCheatSheet(${index})" class="text-xs text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-colors flex items-center">
+                            <i class="fa-solid fa-copy mr-1"></i> Copy
+                        </button>
+                    </div>
+                    <div class="space-y-3 text-xs text-slate-300">
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
+                            <span class="font-bold text-indigo-400 block mb-1">🔥 Hot Take:</span>
+                            <p>${analysis.cheat_sheet.hot_take}</p>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
+                            <span class="font-bold text-cyan-400 block mb-1">❓ Killer Question to Ask:</span>
+                            <p>${analysis.cheat_sheet.killer_question}</p>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
+                            <span class="font-bold text-rose-400 block mb-1">⚠️ Trap to Avoid:</span>
+                            <p>${analysis.cheat_sheet.trap_to_avoid}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        function toggleChatDrawer() {
+            const drawer = document.getElementById('chat-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            const chatMessages = document.getElementById('chat-messages');
+            
+            chatMessages.innerHTML += `
+                <div class="bg-indigo-950/60 p-3 rounded-xl border border-indigo-900/60 ml-6 text-slate-200">
+                    <span class="font-bold text-indigo-400 block mb-1">You:</span>
+                    ${query}
+                </div>
+            `;
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            const loadingId = 'loading-' + Date.now();
+            chatMessages.innerHTML += `
+                <div id="${loadingId}" class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-400 mr-6">
+                    <i class="fa-solid fa-spinner animate-spin mr-2"></i> Analyzing power dynamics & cynical incentives...
+                </div>
+            `;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+                const data = await res.json();
+                
+                document.getElementById(loadingId).remove();
+
+                chatMessages.innerHTML += `
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 mr-6">
+                        <span class="font-bold text-emerald-400 block mb-1">🤖 Brutal Insider:</span>
+                        <div class="whitespace-pre-line">${data.response}</div>
+                    </div>
+                `;
+            } catch (err) {
+                console.error(err);
+                document.getElementById(loadingId).innerHTML = `<span class="text-rose-400">Connection error. Try again.</span>`;
+            } finally {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        function copyCheatSheet(index) {
+            const cs = articlesData[index].analysis.cheat_sheet;
+            const text = `HOT TAKE: ${cs.hot_take}\n\nKILLER QUESTION: ${cs.killer_question}\n\nTRAP TO AVOID: ${cs.trap_to_avoid}`;
+            navigator.clipboard.writeText(text);
+            alert('Copied to clipboard!');
+        }
+
+        // Initial load
+        window.onload = () => {
+            loadNews('politics');
+        };
+    </script>
+</body>
+</html>
