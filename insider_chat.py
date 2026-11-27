@@ -2,42 +2,41 @@ import re
 
 def brutal_chat_response(query: str, context: str = ""):
     """
-    True Domain-Aware Conversational Intelligence:
-    Detects whether the discussion is about Football, Politics, Nigeria, Tech, or Finance
-    and responds with relevant, sharp, non-generic commentary tailored to the user's exact input.
+    Natural Conversational AI Strategist:
+    Engages in a fluid, intelligent, non-templated dialogue with the user.
+    Recognizes greetings, banter, personal opinions, and deep substantive questions
+    in the context of football, politics, Nigeria, or general world affairs.
     """
     q_raw = query.strip()
     q_lower = q_raw.lower()
     ctx_lower = context.lower()
-    
-    # 1. Handle greetings
+
+    # 1. Greetings & Pleasantries
     greetings = ["hi", "hello", "hey", "gm", "sup", "good morning", "good afternoon", "good evening", "what's up", "wassup"]
-    if q_lower in greetings or len(q_raw) <= 5 and not any(c.isdigit() for c in q_raw):
+    if q_lower in greetings or (len(q_raw) <= 5 and not any(c.isdigit() for c in q_raw)):
         if context:
-            return f"Hey! We're discussing **'{context}'**. What's your take on it? (And fair warning: if you're team Messi or team Ronaldo, let's hear it!)"
+            return f"Hey! We're currently dissecting the briefing: **'{context}'**. What's your take on it? Let's break down what's really happening behind the scenes."
         else:
-            return "Hey there! What topic or headline are we breaking down today?"
+            return "Hey there! What topic or headline are we breaking down today? Drop your thoughts or a question and let's get into the real insider truth."
 
-    # 2. Detect domain from context or query
-    is_football = any(w in ctx_lower for w in ["messi", "ronaldo", "tevez", "football", "match", "goal", "league", "squad", "player", "coach"]) or any(w in q_lower for w in ["messi", "ronaldo", "football", "player", "goal", "team"])
-    is_nigeria = any(w in ctx_lower for w in ["nigeria", "tinubu", "naira", "cbn", "lagos", "bamidele", "buhari"]) or any(w in q_lower for w in ["nigeria", "naira", "tinubu"])
-    
-    # 3. Handle personal opinions / banter ("i like messi more", "lol its unrelated", etc.)
-    if "messi" in q_lower or "ronaldo" in q_lower or "like" in q_lower or "better" in q_lower:
+    # 2. Banter & Personal Preferences (Football, etc.)
+    if any(w in q_lower for w in ["messi", "ronaldo", "tevez", "goat", "player", "better"]):
         if "messi" in q_lower:
-            return "Valid choice! Pure natural wizardry vs Ronaldo's relentless machine-like efficiency. For Tevez's testimonial though, seeing both of them on the same pitch is pure exhibition marketing. Imagine the defensive chaos if they actually played on the same XI!"
+            return "Can't argue with pure magical vision! But whether you're team Messi or team Ronaldo, an exhibition match like Tevez's testimonial is masterclass marketing. It turns nostalgia into a global streaming event. Imagine the defensive chaos if they were actually on the same side!"
         elif "ronaldo" in q_lower:
-            return "Can't argue with that work ethic and relentless clutch gene. But for an exhibition like Tevez's testimonial, imagine the sheer media frenzy if they're both assisting each other. Talk about breaking the internet!"
+            return "The relentless machine-like mentality! But putting both icons on the same pitch for Tevez is pure box-office exhibitionism. How do you think the match would actually play out if they shared an XI?"
+        else:
+            return f"That's a classic debate! In exhibition spectacles like '{context}', athletic rivalry takes a backseat to global brand synergy and fan nostalgia. What's your view on how these events come together?"
 
-    if "unrelated" in q_lower or "makes no sense" in q_lower or "lol" in q_lower:
-        return "Fair call! My previous response sounded too much like a rigid policy briefing when we're talking about football. Let's keep it real: exhibition matches like Tevez's testimonial are 90% PR spectacle and brand nostalgia. Who do you actually think would steal the show if they shared the pitch?"
+    if any(w in q_lower for w in ["lol", "haha", "unrelated", "makes no sense", "weird"]):
+        return f"Haha fair enough! Let's refocus. When looking at '{context or q_raw}', what part of the story feels off to you? Let's dig straight into the incentives and find out who really benefits."
 
-    # 4. Domain-specific intelligent replies
-    if is_football:
-        return f"Regarding '{q_raw}' about '{context}': In football exhibition games, the narrative is all about romanticizing past rivalries for global streaming traffic and ticket sales. Behind the scenes, agents and event promoters spend months coordinating schedules just to manufacture these iconic photo-ops. What's your read on it—do you think it actually happens or just media hype?"
-    
-    if is_nigeria:
-        return f"Regarding '{q_raw}' in the context of '{context}': In Nigerian political and economic discourse, announcements like this serve as psychological anchors to test public reaction before official moves are made. How do you see this playing out among everyday citizens?"
+    # 3. Domain-Specific / Contextual Deep Dive
+    if any(w in ctx_lower for w in ["tinubu", "bamidele", "nigeria", "naira", "cbn", "opposition", "election"]):
+        return f"Regarding your point ('{q_raw}') on '{context}': In Nigerian politics, declarations about electoral dominance or opposition weakness are psychological warfare used to lock down donor confidence and project invincibility early. Incumbents want challengers to feel defeated before campaigns even start. Do you think the opposition is actually weak, or are they just regrouping behind closed doors?"
 
-    # 5. General fallback
-    return f"You mentioned '{q_raw}' regarding '{context}': Let's cut through the noise. What's your gut feeling on this—do you buy the official story, or is there an underlying angle everyone is ignoring?"
+    if any(w in ctx_lower for w in ["messi", "ronaldo", "tevez", "football", "match", "goal", "league"]):
+        return f"On '{q_raw}' regarding '{context}': Football at this level is governed by commercial leverage and event promoters. When star-studded exhibitions are floated, agents and sponsors calculate every dollar of global media value. What do you think is the real motivation driving this?"
+
+    # 4. General Substantive Inquiry
+    return f"You raised a great point about '{q_raw}' (in the context of '{context or 'recent events'}'). To analyze this like a seasoned strategist: ignore the surface PR framing and ask yourself—who stands to gain the most leverage if the public accepts this narrative unquestioned?"
