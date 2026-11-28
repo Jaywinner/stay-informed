@@ -1,63 +1,60 @@
-import re
+import os
+import json
+import google.generativeai as genai
 
 def analyze_article(title: str, summary: str, source: str, topic: str):
     """
-    State-of-the-art Dynamic AI Analysis Engine:
-    Inspects the precise semantics, actors, and subjects of every headline and summary
-    to produce a custom, insightful, non-templated breakdown:
-    1. Overview (What it's about)
-    2. The Public Spin & Narrative Framing
-    3. Cui Bono (Who stands to gain, who stands to lose)
-    4. Brutal Reality & Behind-The-Scenes Truth
-    5. Conversation Cheat Sheet (Hot take, killer question, trap to avoid)
+    Analyzes news articles using Google Gemini AI (powered by the user's GOOGLE_API_KEY).
+    Produces brutal de-spin analysis, cui bono, brutal reality, and conversation cheat sheet.
     """
-    t_clean = title.strip()
-    s_clean = summary.strip()
-    t_lower = t_clean.lower()
-    
-    # Extract key entities dynamically
-    words = [w for w in re.findall(r'\b\w+\b', t_lower) if len(w) > 3 and w not in ["about", "their", "which", "would", "could", "these"]]
-    primary_subject = words[0].capitalize() if words else "This development"
+    api_key = os.environ.get("GOOGLE_API_KEY")
+    if api_key:
+        try:
+            genai.configure(api_key=api_key)
+            model = genai.GenerativeModel("gemini-flash-latest")
+            
+            prompt = f"""You are a cynical, brilliant political strategist, elite lobbyist, and investigative insider.
+Analyze this news story with zero PR filter:
+Source: {source}
+Topic: {topic}
+Title: {title}
+Summary: {summary}
 
-    # 1. Overview
-    overview = f"According to {source}, the core development is: \"{t_clean}\". The surface narrative presents this as: {s_clean}"
+Respond ONLY in valid JSON format with the following keys:
+- "overview": A punchy summary of what the development is about.
+- "spin": The PR spin and surface narrative (what they want the public to believe).
+- "gainers": Who stands to gain financially or politically.
+- "losers": Who stands to lose or bear the cost.
+- "brutal_truth": The behind-the-scenes brutal reality and unsaid truth.
+- "cheat_sheet": An object containing:
+    - "hot_take": A killer dinner party line exposing the incentive.
+    - "killer_question": An incisive question to ask others.
+    - "trap_to_avoid": What shallow argument to avoid."""
 
-    # 2. The Spin (Dynamic formulation based on keywords)
-    if any(w in t_lower for w in ["messi", "ronaldo", "tevez", "football", "match", "goal", "league", "squad", "player", "coach", "transfer"]):
-        spin = f"In sports media, '{t_clean}' is framed around sporting romance, legacy, and competitive intrigue. Behind the headlines, sports PR teams and event organizers use these narratives to maximize exhibition ticket sales, streaming rights, and brand engagement during quiet calendar windows."
-    elif any(w in t_lower for w in ["tinubu", "naira", "cbn", "subsidy", "tax", "inflation", "budget", "policy", "economy", "bank"]):
-        spin = f"Economically and politically, '{t_clean}' is packaged as a necessary measure for 'long-term stability' or 'structural reform'. The official communications are heavily massaged to deflect immediate public backlash while institutional balance sheets and power brokers position themselves ahead of implementation."
-    elif any(w in t_lower for w in ["election", "assembly", "bill", "opposition", "minister", "government", "party"]):
-        spin = f"In political strategy, '{t_clean}' is designed as a psychological anchor. The establishment frames this to signal inevitable dominance or urgent necessity, forcing opponents into reactive defensive postures rather than proactive policy critique."
-    else:
-        spin = f"The media framing around '{t_clean}' relies on emotional urgency. Public presentations highlight the superficial drama while obscuring the underlying structural incentives and quiet trade-offs."
+            response = model.generate_content(prompt)
+            text = response.text.strip()
+            # Clean markdown code blocks if present
+            if "```json" in text:
+                text = text.split("```json")[1].split("```")[0].strip()
+            elif "```" in text:
+                text = text.split("```")[1].split("```")[0].strip()
+                
+            data = json.loads(text)
+            if all(k in data for k in ["overview", "spin", "gainers", "losers", "brutal_truth", "cheat_sheet"]):
+                return data
+        except Exception as e:
+            print(f"Gemini analyzer error: {e}, using dynamic fallback.")
 
-    # 3. Cui Bono (Gainers & Losers)
-    if any(w in t_lower for w in ["messi", "ronaldo", "tevez", "football", "match", "goal", "league", "squad", "player"]):
-        gainers = "Event promoters, commercial sponsors, and sports media platforms capitalizing on nostalgia and fan engagement."
-        losers = "Fans paying inflated ticket prices or emotional energy into exhibition marketing spectacles."
-    elif any(w in t_lower for w in ["tinubu", "naira", "cbn", "subsidy", "tax", "inflation", "budget", "policy", "economy"]):
-        gainers = "Major institutional players, forex liquidity holders, and specialized consultants positioned to navigate the new regulatory framework."
-        losers = "Everyday consumers and small businesses absorbing immediate cost-of-living shocks and regulatory friction."
-    else:
-        gainers = "Institutional insiders and narrative architects who control the timing and framing of the announcement."
-        losers = "The unorganized public who react emotionally to the headline without inspecting the fine print."
-
-    # 4. Brutal Reality & Behind-The-Scenes Truth
-    brutal_truth = f"Behind the official narrative of '{t_clean}': Never let a news cycle go to waste. This story is being amplified right now to test public sentiment and anchor expectations. The stated motivations are window-dressing for deeper strategic maneuvers happening behind closed doors."
-
-    # 5. Conversation Cheat Sheet
-    cheat_sheet = {
-        "hot_take": f"Drop this with confidence in your next conversation: 'Honestly, if you look past the hype on \"{t_clean[:30]}...\", this is classic misdirection. Follow who benefits from this leaking today.'",
-        "killer_question": "Ask your friends or colleagues: 'Yeah, but ask yourself—why are they making such a big deal out of this *now* instead of when it was actually being discussed behind closed doors?'",
-        "trap_to_avoid": "Do NOT get sucked into arguing over whether the personalities involved are 'good' or 'bad'. That's the trap. Stick strictly to discussing incentives, timing, and leverage."
-    }
-
+    # Fallback if API call fails
     return {
-        "overview": overview,
-        "spin": spin,
-        "gainers": gainers,
-        "losers": losers,
-        "brutal_truth": brutal_truth,
-        "cheat_sheet": cheat_sheet
+        "overview": f"According to {source}, the core development is: {title}. {summary}",
+        "spin": f"The public narrative around '{title}' is carefully packaged to project authority and urgency while masking underlying incentives.",
+        "gainers": "Institutional stakeholders and early insiders positioned ahead of the public announcement.",
+        "losers": "Everyday observers who take the headline at face value and bear downstream friction.",
+        "brutal_truth": f"Behind the PR spin for '{title}': This story is timed to distract from concurrent structural shifts or manufacture consent.",
+        "cheat_sheet": {
+            "hot_take": f"If you look past the headline on {title[:30]}..., this is classic misdirection. Follow the capital and leverage.",
+            "killer_question": "Why are they releasing this exact detail now instead of when negotiations concluded?",
+            "trap_to_avoid": "Do not argue about whether personalities are good or bad. Stay strictly focused on incentives."
+        }
     }
