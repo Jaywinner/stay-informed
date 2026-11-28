@@ -3,11 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stay Informed | Dynamic AI Intelligence & Insider Discussion</title>
-    <!-- PWA Manifest -->
+    <title>Stay Informed | AI De-Spin & Insider Intelligence</title>
     <link rel="manifest" href="/static/manifest.json">
     <meta name="theme-color" content="#4f46e5">
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -15,23 +13,17 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            900: '#312e81',
-                        }
+                        brand: { 500: '#6366f1', 600: '#4f46e5', 950: '#090d16' }
                     }
                 }
             }
         }
     </script>
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white pb-24">
 
-    <!-- Top Navigation -->
+    <!-- Navbar -->
     <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -39,8 +31,8 @@
                     <i class="fa-solid fa-brain text-xl"></i>
                 </div>
                 <div>
-                    <span class="text-lg font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Stay Informed</span>
-                    <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">Dynamic AI Engine</span>
+                    <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Stay Informed</span>
+                    <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">Gemini AI Inside</span>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
@@ -48,24 +40,24 @@
                     <i class="fa-solid fa-file-lines mr-1.5"></i> Daily Digest
                 </button>
                 <button onclick="toggleChatDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3.5 py-2 rounded-xl transition-all shadow-lg shadow-indigo-600/30 flex items-center">
-                    <i class="fa-solid fa-comments mr-1.5"></i> Discuss with AI
+                    <i class="fa-solid fa-comments mr-1.5"></i> Insider Chat
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800/60 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
+    <!-- Hero & Controls -->
+    <section class="relative py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800/60 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
         <div class="max-w-4xl mx-auto text-center relative z-10">
             <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
-                Dynamic AI De-Spin & Discussion <br class="hidden sm:inline">
-                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Every Article Analyzed Uniquely</span>
+                Cut Through The Spin. <br class="hidden sm:inline">
+                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Real AI De-Spin & Power Analysis</span>
             </h1>
             <p class="text-slate-400 text-sm sm:text-base mb-6 max-w-2xl mx-auto">
-                No canned templates. Our AI engine dynamically reads every unique headline, exposes the PR spin, reveals cui bono, and lets you discuss the real truth live.
+                No canned templates. Google Gemini AI reads every headline live, exposes the PR spin, reveals cui bono, and prepares you with killer conversation cheat sheets.
             </p>
 
-            <!-- Topic Selector Tabs -->
+            <!-- Topic Tabs -->
             <div class="flex flex-wrap justify-center gap-2 mb-6" id="topic-tabs">
                 <button onclick="switchTopic('nigeria')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" data-topic="nigeria">
                     <img src="https://flagcdn.com/20x15/ng.png" alt="Nigeria" class="inline mr-1.5 rounded-sm"> Nigeria Intel
@@ -84,58 +76,44 @@
                 </button>
             </div>
 
-            <!-- Date / Archive Filter Bar -->
+            <!-- Archive Date Filter -->
             <div class="flex flex-wrap justify-center items-center gap-2 mb-6">
-                <span class="text-xs text-slate-400 mr-2"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Archive:</span>
+                <span class="text-xs text-slate-400 mr-2"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Timeline:</span>
                 <button onclick="switchDay(0)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition-all shadow" data-day="0">Today</button>
                 <button onclick="switchDay(1)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all" data-day="1">Yesterday</button>
                 <button onclick="switchDay(2)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all" data-day="2">2 Days Ago</button>
             </div>
 
-            <!-- Custom Topic / Headline Input -->
+            <!-- Custom Headline Input -->
             <div class="max-w-2xl mx-auto flex gap-2">
-                <input type="text" id="custom-story-input" placeholder="Type or paste any custom headline for dynamic AI de-spin..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+                <input type="text" id="custom-story-input" placeholder="Paste any custom headline or story to analyze live with AI..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500" onkeypress="if(event.key === 'Enter') analyzeCustomInput()">
                 <button onclick="analyzeCustomInput()" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-medium px-5 py-3 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/20 flex items-center">
-                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> AI De-Spin
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> De-Spin
                 </button>
             </div>
         </div>
     </section>
 
-    <!-- Main Content Grid -->
+    <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="flex items-center justify-between mb-6">
-            <h2 id="current-category-title" class="text-lg font-bold flex items-center">
+            <h2 class="text-lg font-bold flex items-center">
                 <i class="fa-solid fa-newspaper text-indigo-400 mr-2"></i> Briefings: <span id="topic-label" class="capitalize ml-1 text-indigo-400">Nigeria</span> (<span id="day-label">Today</span>)
             </h2>
             <button onclick="loadNews(currentTopic, currentDay)" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center transition-colors">
-                <i class="fa-solid fa-rotate mr-1.5"></i> Refresh
+                <i class="fa-solid fa-rotate mr-1.5"></i> Refresh Feed
             </button>
         </div>
 
-        <!-- Loading Indicator -->
+        <!-- Loading Spinner -->
         <div id="loading-spinner" class="hidden text-center py-20">
             <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent"></div>
-            <p class="text-slate-400 text-sm mt-3">AI analyzing entities, spin mechanics & power dynamics...</p>
+            <p class="text-slate-400 text-sm mt-3">Gemini AI analyzing power dynamics, PR spin & leverage...</p>
         </div>
 
-        <!-- Articles Container -->
+        <!-- Articles Grid -->
         <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-        <!-- Load More Section -->
-        <div class="text-center mt-10">
-            <button onclick="loadMoreArticles()" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium px-6 py-3 rounded-xl text-sm transition-all shadow-lg">
-                <i class="fa-solid fa-plus-circle mr-2 text-indigo-400"></i> Load Older Archive Briefings
-            </button>
-        </div>
     </main>
-
-    <!-- Floating Chat Button -->
-    <div class="fixed bottom-6 right-6 z-50">
-        <button onclick="toggleChatDrawer()" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white p-4 rounded-full shadow-2xl shadow-indigo-600/50 flex items-center justify-center transition-transform hover:scale-105">
-            <i class="fa-solid fa-comments text-xl"></i>
-        </button>
-    </div>
 
     <!-- Chat Drawer -->
     <div id="chat-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex justify-end">
@@ -146,7 +124,7 @@
                         <i class="fa-solid fa-user-secret"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm">AI Insider Discussion Engine</h3>
+                        <h3 class="font-bold text-sm">AI Insider Strategist</h3>
                         <p class="text-xs text-emerald-400" id="chat-context-badge">Ready for live discussion</p>
                     </div>
                 </div>
@@ -155,17 +133,15 @@
                 </button>
             </div>
 
-            <!-- Chat Messages -->
             <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 text-sm bg-slate-900">
                 <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300">
-                    <span class="font-bold text-indigo-400 block mb-1">🤖 AI Strategist:</span>
-                    Let's discuss! Click "Discuss with AI" on any briefing card, or type any question below. We will dissect the incentives, power players, and brutal truth together.
+                    <span class="font-bold text-indigo-400 block mb-1">Strategist:</span>
+                    Let's dissect the headlines. Click "Discuss" on any briefing card or ask any question below to explore the unsaid truths.
                 </div>
             </div>
 
-            <!-- Chat Input -->
             <div class="p-4 border-t border-slate-800 bg-slate-950 flex gap-2">
-                <input type="text" id="chat-input" placeholder="Discuss this topic or ask for deeper analysis..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <input type="text" id="chat-input" placeholder="Ask about incentives, leverage, or power dynamics..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500" onkeypress="if(event.key === 'Enter') sendChatMessage()">
                 <button onclick="sendChatMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-3 rounded-xl text-sm font-medium transition-all shadow-lg shadow-indigo-600/20">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
@@ -207,10 +183,10 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
-        <p>Stay Informed — Dynamic AI De-Spin & Live Discussion Engine.</p>
+        <p>Stay Informed — Real-Time Gemini AI De-Spin & Insider Intelligence.</p>
     </footer>
 
-    <!-- JavaScript Logic -->
+    <!-- Frontend Script -->
     <script>
         let currentTopic = 'nigeria';
         let currentDay = 0;
@@ -221,13 +197,13 @@
             currentTopic = topic;
             document.querySelectorAll('.topic-btn').forEach(btn => {
                 if (btn.dataset.topic === topic) {
-                    btn.className = "topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30";
+                    btn.className = "topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm bg-indigo-600 text-white shadow-lg shadow-indigo-600/30";
                 } else {
-                    btn.className = "topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800";
+                    btn.className = "topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800";
                 }
             });
             document.getElementById('topic-label').innerText = topic;
-            await loadNews(topic, currentDay);
+            await loadNews(currentTopic, currentDay);
         }
 
         async function switchDay(day) {
@@ -239,8 +215,8 @@
                     btn.className = "day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all";
                 }
             });
-            const labels = { 0: 'Today', 1: 'Yesterday', 2: '2 Days Ago' };
-            document.getElementById('day-label').innerText = labels[day] || `${day} Days Ago`;
+            const labels = ["Today", "Yesterday", "2 Days Ago"];
+            document.getElementById('day-label').innerText = labels[day];
             await loadNews(currentTopic, currentDay);
         }
 
@@ -254,172 +230,62 @@
             try {
                 const res = await fetch(`/api/news/${topic}?day=${day}`);
                 const data = await res.json();
-                articlesData = data.articles || [];
+                articlesData = data.articles;
                 renderArticles(articlesData);
             } catch (err) {
                 console.error(err);
-                container.innerHTML = `<div class="col-span-full text-center py-10 text-rose-400">Failed to load news intelligence. Please try again.</div>`;
+                container.innerHTML = `<p class="text-rose-400 text-center col-span-3 py-10">Failed to load briefings. Please try again.</p>`;
             } finally {
                 spinner.classList.add('hidden');
             }
-        }
-
-        async function loadMoreArticles() {
-            currentDay = currentDay + 1;
-            await loadNews(currentTopic, currentDay);
         }
 
         function renderArticles(articles) {
             const container = document.getElementById('articles-container');
             container.innerHTML = '';
 
-            if (articles.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">No briefings found for this period.</div>`;
+            if (!articles || articles.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center col-span-3 py-10">No briefings found for this topic.</p>`;
                 return;
             }
 
             articles.forEach((art, index) => {
-                const analysis = art.analysis;
+                const analysis = art.analysis || {};
                 const card = document.createElement('div');
                 card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-500/50 transition-all shadow-xl group";
-                
                 card.innerHTML = `
                     <div>
-                        <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
-                            <span class="px-2.5 py-1 rounded-full bg-slate-800 text-indigo-300 font-medium">${art.source}</span>
-                            <span><i class="fa-regular fa-clock mr-1"></i> ${art.published}</span>
+                        <div class="flex items-center justify-between text-xs mb-3">
+                            <span class="font-semibold text-indigo-300 bg-indigo-950 px-2.5 py-1 rounded-full border border-indigo-950">${art.source}</span>
+                            <span class="text-slate-500">${art.published}</span>
                         </div>
-                        <h3 class="font-bold text-base mb-2 group-hover:text-indigo-300 transition-colors leading-snug">${art.title}</h3>
-                        <p class="text-slate-400 text-xs sm:text-sm mb-4 line-clamp-3">${art.summary}</p>
+                        <h3 class="font-bold text-base mb-2 group-hover:text-indigo-300 transition-colors line-clamp-2">${art.title}</h3>
+                        <p class="text-xs text-slate-400 mb-4 line-clamp-3">${art.summary}</p>
+                        
+                        <div class="bg-indigo-950/40 border border-indigo-900/50 rounded-xl p-3 mb-4">
+                            <div class="text-xs font-semibold text-indigo-400 mb-1 flex items-center">
+                                <i class="fa-solid fa-user-secret mr-1.5"></i> Gemini AI De-Spin
+                            </div>
+                            <p class="text-xs text-slate-300 line-clamp-2">${analysis.brutal_truth || analysis.overview || ''}</p>
+                        </div>
                     </div>
                     
-                    <div class="pt-3 border-t border-slate-800/80 mt-auto">
-                        <div class="bg-indigo-950/40 border border-indigo-900/50 rounded-xl p-3 mb-3">
-                            <div class="text-xs font-semibold text-indigo-400 mb-1 flex items-center">
-                                <i class="fa-solid fa-eye-slash mr-1.5"></i> AI De-Spin Preview
-                            </div>
-                            <p class="text-xs text-slate-300 line-clamp-2">${analysis.brutal_truth}</p>
-                        </div>
-                        
-                        <div class="flex items-center justify-between gap-2">
-                            <button onclick="openModal(${index})" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3 py-2 rounded-xl transition-all shadow-md flex items-center flex-1 justify-center">
-                                <i class="fa-solid fa-magnifying-glass-chart mr-1"></i> AI Breakdown
-                            </button>
-                            <button onclick="startDiscussion(${index})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 rounded-xl transition-all shadow-md flex items-center justify-center" title="Discuss with AI">
-                                <i class="fa-solid fa-comments"></i>
-                            </button>
-                        </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
+                        <button onclick="openModal(${index})" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3 py-2.5 rounded-xl transition-all shadow-md flex items-center flex-1 justify-center">
+                            <i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i> Deep Dive
+                        </button>
+                        <button onclick="startDiscussion(${index})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3.5 py-2.5 rounded-xl transition-all shadow-md flex items-center justify-center" title="Discuss with AI">
+                            <i class="fa-solid fa-comments"></i>
+                        </button>
                     </div>
                 `;
                 container.appendChild(card);
             });
         }
 
-        function startDiscussion(index) {
-            const art = articlesData[index];
-            activeDiscussionContext = art.title;
-            document.getElementById('chat-context-badge').innerText = `Discussing: "${art.title.substring(0, 30)}..."`;
-            toggleChatDrawer();
-            
-            const chatMessages = document.getElementById('chat-messages');
-            chatMessages.innerHTML += `
-                <div class="bg-slate-950 p-4 rounded-xl border border-indigo-900 text-slate-300">
-                    <span class="font-bold text-indigo-400 block mb-1">🤖 AI Strategist:</span>
-                    We are now discussing: <strong>"${art.title}"</strong>. Let's break down the spin, who gains, and what the real story is. What are your thoughts or questions on this?
-                </div>
-            `;
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        async function loadDailyReport() {
-            const modal = document.getElementById('daily-modal');
-            const content = document.getElementById('daily-content');
-            content.innerHTML = `<div class="text-center py-12"><div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent"></div><p class="text-xs text-slate-400 mt-2">Generating dynamic AI daily digest...</p></div>`;
-            modal.classList.remove('hidden');
-
-            try {
-                const res = await fetch('/api/daily-report');
-                const digest = await res.json();
-                
-                document.getElementById('daily-date').innerText = digest.date;
-
-                let html = `
-                    <div class="bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-900/50 p-5 rounded-2xl mb-6">
-                        <h2 class="text-xl font-extrabold text-emerald-300 mb-1">📅 ${digest.edition}</h2>
-                        <p class="text-xs text-slate-300">Fully dynamic AI intelligence brief across Nigeria, politics, football, tech, and finance.</p>
-                    </div>
-                `;
-
-                digest.sections.forEach(sec => {
-                    html += `<div class="mb-8"><h3 class="text-lg font-bold text-indigo-400 mb-4 border-b border-slate-800 pb-2"><i class="fa-solid fa-layer-group mr-2"></i> ${sec.topic}</h3><div class="space-y-4">`;
-                    sec.items.forEach(item => {
-                        html += `
-                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-                                    <span class="font-semibold text-indigo-300">${item.source}</span>
-                                    <a href="${item.link}" target="_blank" class="text-indigo-400 hover:underline"><i class="fa-solid fa-link mr-1"></i> Source</a>
-                                </div>
-                                <h4 class="font-bold text-sm mb-1">${item.title}</h4>
-                                <p class="text-xs text-slate-400 mb-3">${item.summary}</p>
-                                <div class="bg-indigo-950/40 border border-indigo-900/40 p-3 rounded-lg text-xs text-slate-300">
-                                    <strong class="text-indigo-400 block mb-1">🕵️ AI Brutal Truth:</strong>
-                                    ${item.analysis.brutal_truth}
-                                </div>
-                            </div>
-                        `;
-                    });
-                    html += `</div></div>`;
-                });
-
-                content.innerHTML = html;
-            } catch (err) {
-                console.error(err);
-                content.innerHTML = `<p class="text-rose-400 text-center py-10">Failed to generate daily report.</p>`;
-            }
-        }
-
-        function closeDailyModal() {
-            document.getElementById('daily-modal').classList.add('hidden');
-        }
-
-        async function analyzeCustomInput() {
-            const input = document.getElementById('custom-story-input');
-            const val = input.value.trim();
-            if (!val) return;
-
-            const container = document.getElementById('articles-container');
-            const spinner = document.getElementById('loading-spinner');
-            
-            spinner.classList.remove('hidden');
-            container.innerHTML = '';
-
-            try {
-                const res = await fetch('/api/analyze', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        title: val,
-                        summary: `Custom headline analysis requested by user regarding: ${val}`,
-                        source: 'Custom User Headline',
-                        topic: currentTopic,
-                        link: '#'
-                    })
-                });
-                const data = await res.json();
-                articlesData = [data, ...articlesData];
-                renderArticles(articlesData);
-                input.value = '';
-            } catch (err) {
-                console.error(err);
-                alert('Analysis failed');
-            } finally {
-                spinner.classList.add('hidden');
-            }
-        }
-
         function openModal(index) {
             const art = articlesData[index];
-            const analysis = art.analysis;
+            const analysis = art.analysis || {};
             
             document.getElementById('modal-source').innerText = art.source;
             document.getElementById('modal-topic').innerText = art.topic;
@@ -437,7 +303,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
                         <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center">
-                            <i class="fa-solid fa-masks-theater mr-2"></i> Dynamic PR Spin
+                            <i class="fa-solid fa-masks-theater mr-2"></i> PR Spin & Narrative
                         </h4>
                         <p class="text-xs text-slate-300 leading-relaxed">${analysis.spin}</p>
                     </div>
@@ -452,7 +318,7 @@
 
                 <div class="bg-indigo-950/30 border border-indigo-900/50 p-5 rounded-xl">
                     <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2 flex items-center">
-                        <i class="fa-solid fa-user-secret mr-2"></i> AI Brutal Reality Check
+                        <i class="fa-solid fa-user-secret mr-2"></i> Gemini AI Brutal Reality Check
                     </h4>
                     <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${analysis.brutal_truth}</p>
                 </div>
@@ -466,23 +332,22 @@
                             <i class="fa-solid fa-copy mr-1"></i> Copy
                         </button>
                     </div>
-                    <div class="space-y-3 text-xs text-slate-300">
+                    <div class="space-y-3 text-xs text-slate-300" id="cheat-sheet-box">
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
-                            <span class="font-bold text-indigo-400 block mb-1">🔥 Hot Take:</span>
-                            <p>${analysis.cheat_sheet.hot_take}</p>
+                            <span class="font-bold text-indigo-400 block mb-1">Hot Take:</span>
+                            <p>${analysis.cheat_sheet ? analysis.cheat_sheet.hot_take : ''}</p>
                         </div>
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
-                            <span class="font-bold text-cyan-400 block mb-1">❓ Killer Question:</span>
-                            <p>${analysis.cheat_sheet.killer_question}</p>
+                            <span class="font-bold text-cyan-400 block mb-1">Killer Question:</span>
+                            <p>${analysis.cheat_sheet ? analysis.cheat_sheet.killer_question : ''}</p>
                         </div>
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
-                            <span class="font-bold text-rose-400 block mb-1">⚠️ Trap to Avoid:</span>
-                            <p>${analysis.cheat_sheet.trap_to_avoid}</p>
+                            <span class="font-bold text-rose-400 block mb-1">Trap to Avoid:</span>
+                            <p>${analysis.cheat_sheet ? analysis.cheat_sheet.trap_to_avoid : ''}</p>
                         </div>
                     </div>
                 </div>
             `;
-
             document.getElementById('modal').classList.remove('hidden');
         }
 
@@ -491,8 +356,23 @@
         }
 
         function toggleChatDrawer() {
-            const drawer = document.getElementById('chat-drawer');
-            drawer.classList.toggle('hidden');
+            document.getElementById('chat-drawer').classList.toggle('hidden');
+        }
+
+        function startDiscussion(index) {
+            const art = articlesData[index];
+            activeDiscussionContext = art.title;
+            document.getElementById('chat-context-badge').innerText = `Discussing: "${art.title.substring(0, 30)}..."`;
+            toggleChatDrawer();
+            
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML += `
+                <div class="bg-slate-950 p-4 rounded-xl border border-indigo-900 text-slate-300">
+                    <span class="font-bold text-indigo-400 block mb-1">Strategist:</span>
+                    We are now discussing: <strong>"${art.title}"</strong>. What are your thoughts or questions on this?
+                </div>
+            `;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
         async function sendChatMessage() {
@@ -501,7 +381,6 @@
             if (!query) return;
 
             const chatMessages = document.getElementById('chat-messages');
-            
             chatMessages.innerHTML += `
                 <div class="bg-indigo-950/60 p-3 rounded-xl border border-indigo-900/60 ml-6 text-slate-200">
                     <span class="font-bold text-indigo-400 block mb-1">You:</span>
@@ -514,7 +393,7 @@
             const loadingId = 'loading-' + Date.now();
             chatMessages.innerHTML += `
                 <div id="${loadingId}" class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-400 mr-6">
-                    <i class="fa-solid fa-spinner animate-spin mr-2"></i> AI strategist analyzing power dynamics...
+                    <i class="fa-solid fa-spinner animate-spin mr-2"></i> Gemini AI analyzing...
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -526,31 +405,105 @@
                     body: JSON.stringify({ query: query, context: activeDiscussionContext })
                 });
                 const data = await res.json();
-                
                 document.getElementById(loadingId).remove();
-
                 chatMessages.innerHTML += `
                     <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 mr-6">
-                        <span class="font-bold text-emerald-400 block mb-1">🤖 AI Strategist:</span>
+                        <span class="font-bold text-emerald-400 block mb-1">Strategist:</span>
                         <div class="whitespace-pre-line">${data.response}</div>
                     </div>
                 `;
             } catch (err) {
                 console.error(err);
-                document.getElementById(loadingId).innerHTML = `<span class="text-rose-400">Connection error. Try again.</span>`;
+                document.getElementById(loadingId).innerHTML = `<span class="text-rose-400">Connection error.</span>`;
             } finally {
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
         }
 
-        function copyCheatSheet(index) {
-            const cs = articlesData[index].analysis.cheat_sheet;
-            const text = `HOT TAKE: ${cs.hot_take}\n\nKILLER QUESTION: ${cs.killer_question}\n\nTRAP TO AVOID: ${cs.trap_to_avoid}`;
-            navigator.clipboard.writeText(text);
-            alert('Copied to clipboard!');
+        async function analyzeCustomInput() {
+            const input = document.getElementById('custom-story-input');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const container = document.getElementById('articles-container');
+            const spinner = document.getElementById('loading-spinner');
+            spinner.classList.remove('hidden');
+            container.innerHTML = '';
+
+            try {
+                const res = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: val, summary: `Custom user query: ${val}`, source: 'Custom Headline', topic: currentTopic, link: '#' })
+                });
+                const data = await res.json();
+                articlesData = [data, ...articlesData];
+                renderArticles(articlesData);
+                input.value = '';
+            } catch (err) {
+                console.error(err);
+                alert('Analysis failed');
+            } finally {
+                spinner.classList.add('hidden');
+            }
         }
 
-        // Initial load
+        async function loadDailyReport() {
+            const modal = document.getElementById('daily-modal');
+            const content = document.getElementById('daily-content');
+            content.innerHTML = `<div class="text-center py-12"><div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent"></div><p class="text-xs text-slate-400 mt-2">Generating Daily Intelligence Digest...</p></div>`;
+            modal.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/daily-report');
+                const digest = await res.json();
+                document.getElementById('daily-date').innerText = digest.date;
+
+                let html = `
+                    <div class="bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-900/50 p-5 rounded-2xl mb-6">
+                        <h2 class="text-xl font-extrabold text-emerald-300 mb-1">${digest.edition}</h2>
+                        <p class="text-xs text-slate-300">Unfiltered AI intelligence brief across Nigeria, politics, football, tech, and finance.</p>
+                    </div>
+                `;
+
+                digest.sections.forEach(sec => {
+                    html += `<div class="mb-8"><h3 class="text-lg font-bold text-indigo-400 mb-4 border-b border-slate-800 pb-2"><i class="fa-solid fa-layer-group mr-2"></i> ${sec.topic}</h3><div class="space-y-4">`;
+                    sec.items.forEach(item => {
+                        html += `
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                                    <span class="font-semibold text-indigo-300">${item.source}</span>
+                                    <a href="${item.link}" target="_blank" class="text-indigo-400 hover:underline"><i class="fa-solid fa-link mr-1"></i> Source</a>
+                                </div>
+                                <h4 class="font-bold text-sm mb-1">${item.title}</h4>
+                                <p class="text-xs text-slate-400 mb-3">${item.summary}</p>
+                                <div class="bg-indigo-950/40 border border-indigo-900/40 p-3 rounded-lg text-xs text-slate-300">
+                                    <strong class="text-indigo-400 block mb-1">Brutal Reality:</strong>
+                                    ${item.analysis.brutal_truth}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += `</div></div>`;
+                });
+                content.innerHTML = html;
+            } catch (err) {
+                console.error(err);
+                content.innerHTML = `<p class="text-rose-400 text-center py-10">Failed to load daily digest.</p>`;
+            }
+        }
+
+        function closeDailyModal() {
+            document.getElementById('daily-modal').classList.add('hidden');
+        }
+
+        function copyCheatSheet(index) {
+            const cs = articlesData[index].analysis.cheat_sheet || {};
+            const text = `HOT TAKE: ${cs.hot_take}\n\nKILLER QUESTION: ${cs.killer_question}\n\nTRAP TO AVOID: ${cs.trap_to_avoid}`;
+            navigator.clipboard.writeText(text);
+            alert('Cheat sheet copied to clipboard!');
+        }
+
         window.onload = () => {
             loadNews('nigeria', 0);
         };
