@@ -1,15 +1,14 @@
 import os
-import google.generativeai as genai
+from google import genai
 
 def brutal_chat_response(query: str, context: str = ""):
     """
     Powered by Google Gemini AI (using the user's GOOGLE_API_KEY).
-    Automatically retries across available Gemini models (flash-latest, 3.5-flash)
-    to guarantee real AI responses without high-demand 503 errors.
+    Uses the new google.genai SDK.
     """
     api_key = os.environ.get("GOOGLE_API_KEY")
     if api_key:
-        genai.configure(api_key=api_key)
+        client = genai.Client(api_key=api_key)
         prompt = f"""You are a cynical, brilliant political strategist, elite lobbyist, and investigative insider.
 You cut through PR spin, corporate messaging, and public relations theater.
 You focus entirely on leverage, power dynamics, financial incentives, and behind-the-scenes truth.
@@ -21,8 +20,7 @@ Respond naturally, intelligently, and directly to what the user said (2-3 paragr
         models_to_try = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-3.8-flash"]
         for m_name in models_to_try:
             try:
-                model = genai.GenerativeModel(m_name)
-                response = model.generate_content(prompt)
+                response = client.models.generate_content(model=m_name, contents=prompt)
                 if response and response.text:
                     return response.text.strip()
             except Exception as e:

@@ -1,17 +1,18 @@
 import os
 import json
-import google.generativeai as genai
+from google import genai
 
 def analyze_article(title: str, summary: str, source: str, topic: str):
     """
     Analyzes news articles using Google Gemini AI (powered by the user's GOOGLE_API_KEY).
     Produces brutal de-spin analysis, cui bono, brutal reality, and conversation cheat sheet.
+    Uses the new google.genai SDK.
     """
     api_key = os.environ.get("GOOGLE_API_KEY")
     if api_key:
         try:
-            genai.configure(api_key=api_key)
-            model = genai.GenerativeModel("gemini-flash-latest")
+            client = genai.Client(api_key=api_key)
+            model_name = "gemini-flash-latest"
             
             prompt = f"""You are a cynical, brilliant political strategist, elite lobbyist, and investigative insider.
 Analyze this news story with zero PR filter:
@@ -31,7 +32,7 @@ Respond ONLY in valid JSON format with the following keys:
     - "killer_question": An incisive question to ask others.
     - "trap_to_avoid": What shallow argument to avoid."""
 
-            response = model.generate_content(prompt)
+            response = client.models.generate_content(model=model_name, contents=prompt)
             text = response.text.strip()
             # Clean markdown code blocks if present
             if "```json" in text:
