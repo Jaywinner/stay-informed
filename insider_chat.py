@@ -17,7 +17,7 @@ User message: "{query}"
 
 Respond naturally, intelligently, and directly to what the user said (2-3 paragraphs max). Zero fluff, zero rigid templates. Give them real insider perspective or answer their banter/questions directly."""
 
-        models_to_try = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-3.8-flash"]
+        models_to_try = ["gemini-3.5-flash"]
         for m_name in models_to_try:
             try:
                 response = client.models.generate_content(model=m_name, contents=prompt)

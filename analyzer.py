@@ -12,7 +12,7 @@ def analyze_article(title: str, summary: str, source: str, topic: str):
     if api_key:
         try:
             client = genai.Client(api_key=api_key)
-            model_name = "gemini-flash-latest"
+            models_to_try = ["gemini-3.5-flash"]
             
             prompt = f"""You are a cynical, brilliant political strategist, elite lobbyist, and investigative insider.
 Analyze this news story with zero PR filter:
@@ -32,17 +32,21 @@ Respond ONLY in valid JSON format with the following keys:
     - "killer_question": An incisive question to ask others.
     - "trap_to_avoid": What shallow argument to avoid."""
 
-            response = client.models.generate_content(model=model_name, contents=prompt)
-            text = response.text.strip()
-            # Clean markdown code blocks if present
-            if "```json" in text:
-                text = text.split("```json")[1].split("```")[0].strip()
-            elif "```" in text:
-                text = text.split("```")[1].split("```")[0].strip()
-                
-            data = json.loads(text)
-            if all(k in data for k in ["overview", "spin", "gainers", "losers", "brutal_truth", "cheat_sheet"]):
-                return data
+            for model_name in models_to_try:
+                try:
+                    response = client.models.generate_content(model=model_name, contents=prompt)
+                    text = response.text.strip()
+                    # Clean markdown code blocks if present
+                    if "```json" in text:
+                        text = text.split("```json")[1].split("```")[0].strip()
+                    elif "```" in text:
+                        text = text.split("```")[1].split("```")[0].strip()
+                        
+                    data = json.loads(text)
+                    if all(k in data for k in ["overview", "spin", "gainers", "losers", "brutal_truth", "cheat_sheet"]):
+                        return data
+                except Exception as inner_e:
+                    print(f"Analyzer model {model_name} error: {inner_e}")
         except Exception as e:
             print(f"Gemini analyzer error: {e}, using dynamic fallback.")
 
