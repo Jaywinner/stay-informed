@@ -64,7 +64,7 @@ def resolve_api_key(client_key: Optional[str] = None) -> Optional[str]:
 
 def get_genai_model(api_key: str):
     genai.configure(api_key=api_key)
-    return genai.GenerativeModel("gemini-1.5-flash")
+    return genai.GenerativeModel("gemini-3.5-flash")
 
 class KeyVerifyRequest(BaseModel):
     api_key: str
