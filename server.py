@@ -101,21 +101,23 @@ class KeyVerifyRequest(BaseModel):
 def verify_key(req: KeyVerifyRequest):
     if not req.api_key or not req.api_key.strip():
         raise HTTPException(status_code=400, detail="API key is required.")
+    
+    clean_key = req.api_key.strip()
     try:
-        model = get_genai_model(req.api_key.strip())
-        res = call_gemini_with_retry(model, "Respond with: OK", max_retries=2)
-        if res and res.text:
-            return {"status": "valid", "message": "Gemini API key verified successfully."}
-        raise HTTPException(status_code=400, detail="Gemini returned an empty response.")
+        # Fast verification: validate key via model metadata endpoint (~200ms)
+        # Does not consume the 5 requests-per-minute generate_content free tier quota!
+        genai.configure(api_key=clean_key)
+        models_gen = genai.list_models()
+        first_model = next(iter(models_gen), None)
+        if first_model:
+            return {"status": "valid", "message": "Gemini API key verified instantly."}
+        raise HTTPException(status_code=400, detail="Unable to retrieve Gemini models with this key.")
     except Exception as e:
         logger.error(f"API key verification failed: {e}")
         err_msg = str(e)
-        if "429" in err_msg:
-            raise HTTPException(
-                status_code=429, 
-                detail="Rate limit reached on Google Free Tier (5 requests/min). Please wait 30 seconds and try again."
-            )
-        raise HTTPException(status_code=400, detail=f"Gemini API verification failed: {err_msg}")
+        if "API_KEY_INVALID" in err_msg or "400" in err_msg or "invalid" in err_msg.lower():
+            raise HTTPException(status_code=400, detail="Invalid API key. Please check your Google AI Studio key.")
+        raise HTTPException(status_code=400, detail=f"Gemini verification error: {err_msg}")
 
 # --- PURE AI ENGINES (NO HARDCODED MOCKS) ---
 def analyze_radar_item_with_ai(title: str, summary: str, source: str, domain: str, api_key: str):
