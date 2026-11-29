@@ -1,11 +1,13 @@
 import os
 import json
+import time
+import re
 import logging
 import feedparser
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
@@ -16,7 +18,7 @@ logger = logging.getLogger("stay-informed")
 
 app = FastAPI(
     title="Stay Informed - Live AI Intelligence Center",
-    description="Live AI analysis powered by Google Gemini AI with dashboard key authentication."
+    description="Live AI analysis powered by Google Gemini AI with automatic rate limit handling."
 )
 
 app.add_middleware(
@@ -66,6 +68,32 @@ def get_genai_model(api_key: str):
     genai.configure(api_key=api_key)
     return genai.GenerativeModel("gemini-3.5-flash")
 
+def call_gemini_with_retry(model, prompt: str, max_retries: int = 3):
+    """
+    Executes generate_content with backoff and retry handling for 429 rate limit.
+    Extracts recommended delay seconds if provided in the error message.
+    """
+    for attempt in range(max_retries):
+        try:
+            return model.generate_content(prompt)
+        except Exception as e:
+            err_msg = str(e)
+            if "429" in err_msg or "ResourceExhausted" in err_msg or "Quota exceeded" in err_msg:
+                # Look for retry delay in seconds from error text
+                match = re.search(r'retry in (\d+(?:\.\d+)?)s', err_msg, re.IGNORECASE)
+                if not match:
+                    match = re.search(r'seconds:\s*(\d+)', err_msg)
+                
+                wait_time = float(match.group(1)) if match else (10 * (attempt + 1))
+                # Add safety margin
+                wait_time = min(wait_time + 2, 45)
+                logger.warning(f"Rate limit 429 hit. Waiting {wait_time}s before attempt {attempt+1}/{max_retries}...")
+                time.sleep(wait_time)
+            else:
+                raise e
+    # Final try
+    return model.generate_content(prompt)
+
 class KeyVerifyRequest(BaseModel):
     api_key: str
 
@@ -75,24 +103,30 @@ def verify_key(req: KeyVerifyRequest):
         raise HTTPException(status_code=400, detail="API key is required.")
     try:
         model = get_genai_model(req.api_key.strip())
-        res = model.generate_content("Ping. Respond with one word: OK")
+        res = call_gemini_with_retry(model, "Respond with: OK", max_retries=2)
         if res and res.text:
             return {"status": "valid", "message": "Gemini API key verified successfully."}
-        raise HTTPException(status_code=400, detail="Gemini did not return a valid response.")
+        raise HTTPException(status_code=400, detail="Gemini returned an empty response.")
     except Exception as e:
         logger.error(f"API key verification failed: {e}")
-        raise HTTPException(status_code=400, detail=f"Gemini API verification failed: {str(e)}")
+        err_msg = str(e)
+        if "429" in err_msg:
+            raise HTTPException(
+                status_code=429, 
+                detail="Rate limit reached on Google Free Tier (5 requests/min). Please wait 30 seconds and try again."
+            )
+        raise HTTPException(status_code=400, detail=f"Gemini API verification failed: {err_msg}")
 
 # --- PURE AI ENGINES (NO HARDCODED MOCKS) ---
 def analyze_radar_item_with_ai(title: str, summary: str, source: str, domain: str, api_key: str):
     model = get_genai_model(api_key)
-    prompt = f"""You are Lead Intelligence Analyst at a high-stakes geopolitical, cultural, and market strategy firm.
-Analyze this real-time news item with zero filter:
+    prompt = f"""You are Lead Intelligence Analyst at a high-stakes strategy firm.
+Analyze this news item with zero filter:
 Domain: {domain} | Source: {source}
 Title: {title}
 Summary: {summary}
 
-Respond ONLY with a valid raw JSON object (no markdown, no backticks, no comments) containing strictly these keys:
+Respond ONLY with a valid raw JSON object (no markdown, no backticks) containing strictly these keys:
 {{
   "headline_verdict": "5-word punchy takeaway",
   "mainstream_spin": "What the public is conditioned to believe about this",
@@ -102,7 +136,7 @@ Respond ONLY with a valid raw JSON object (no markdown, no backticks, no comment
   "tactical_angle": "A sharp provocative question or non-obvious observation"
 }}"""
 
-    res = model.generate_content(prompt)
+    res = call_gemini_with_retry(model, prompt)
     txt = res.text.strip()
     if "```json" in txt:
         txt = txt.split("```json")[1].split("```")[0].strip()
@@ -129,7 +163,7 @@ Provide a 4-turn clash formatted strictly as a raw JSON array of objects (no mar
   {{"speaker": "Pragmatic Technocrat", "statement": "..."}}
 ]"""
 
-    res = model.generate_content(prompt)
+    res = call_gemini_with_retry(model, prompt)
     txt = res.text.strip()
     if "```json" in txt:
         txt = txt.split("```json")[1].split("```")[0].strip()
@@ -151,7 +185,7 @@ User Query: "{query}"
 
 Respond concisely and sharply (2 paragraphs max). Zero fluff."""
 
-    res = model.generate_content(prompt)
+    res = call_gemini_with_retry(model, prompt)
     return res.text.strip()
 
 # --- DATA FETCHING ---
@@ -161,7 +195,8 @@ def fetch_feed(domain: str):
     for f in feeds:
         try:
             parsed = feedparser.parse(f["url"])
-            for entry in parsed.entries[:3]:
+            # Take top 1 from each source (2 total per domain) to respect Free Tier 5 RPM limit
+            for entry in parsed.entries[:1]:
                 title = entry.get("title", "Untitled")
                 link = entry.get("link", "#")
                 summary = entry.get("summary", entry.get("description", ""))
@@ -218,13 +253,19 @@ def get_radar(domain: str, x_gemini_key: Optional[str] = Header(None)):
         return {"domain": domain, "items": []}
     
     enriched = []
-    for item in items:
+    for idx, item in enumerate(items):
         try:
+            # Add a slight pacing pause between items to stay well within 5 RPM
+            if idx > 0:
+                time.sleep(2)
             intel = analyze_radar_item_with_ai(item["title"], item["summary"], item["source"], domain, key)
             enriched.append({**item, "intel": intel})
         except Exception as e:
             logger.error(f"Live AI analysis failed on item '{item['title']}': {e}")
-            raise HTTPException(status_code=502, detail=f"AI Analysis Failed: {str(e)}")
+            err_msg = str(e)
+            if "429" in err_msg:
+                raise HTTPException(status_code=429, detail="Free Tier rate limit (5 RPM) hit. Waiting a moment before retrying.")
+            raise HTTPException(status_code=502, detail=f"AI Analysis Failed: {err_msg}")
             
     return {"domain": domain, "items": enriched}
 
@@ -239,7 +280,10 @@ def analyze_custom(req: IntelRequest, x_gemini_key: Optional[str] = Header(None)
         return {"title": req.title, "summary": req.summary, "source": req.source, "domain": req.domain, "link": "#", "intel": intel}
     except Exception as e:
         logger.error(f"Custom AI analysis failed: {e}")
-        raise HTTPException(status_code=502, detail=f"Gemini AI Analysis Failed: {str(e)}")
+        err_msg = str(e)
+        if "429" in err_msg:
+            raise HTTPException(status_code=429, detail="Rate limit exceeded. Please wait a few seconds and try again.")
+        raise HTTPException(status_code=502, detail=f"Gemini AI Analysis Failed: {err_msg}")
 
 @app.post("/api/debate")
 def run_debate(req: DebateRequest, x_gemini_key: Optional[str] = Header(None)):
@@ -252,7 +296,10 @@ def run_debate(req: DebateRequest, x_gemini_key: Optional[str] = Header(None)):
         return {"topic": req.topic, "turns": turns}
     except Exception as e:
         logger.error(f"AI Debate generation failed: {e}")
-        raise HTTPException(status_code=502, detail=f"Gemini AI Debate Failed: {str(e)}")
+        err_msg = str(e)
+        if "429" in err_msg:
+            raise HTTPException(status_code=429, detail="Rate limit exceeded. Please wait a few seconds and try again.")
+        raise HTTPException(status_code=502, detail=f"Gemini AI Debate Failed: {err_msg}")
 
 @app.post("/api/chat")
 def chat_endpoint(req: ChatRequest, x_gemini_key: Optional[str] = Header(None)):
@@ -265,7 +312,10 @@ def chat_endpoint(req: ChatRequest, x_gemini_key: Optional[str] = Header(None)):
         return {"reply": reply}
     except Exception as e:
         logger.error(f"AI Chat failed: {e}")
-        raise HTTPException(status_code=502, detail=f"Gemini AI Chat Failed: {str(e)}")
+        err_msg = str(e)
+        if "429" in err_msg:
+            raise HTTPException(status_code=429, detail="Rate limit exceeded. Please wait a few seconds and try again.")
+        raise HTTPException(status_code=502, detail=f"Gemini AI Chat Failed: {err_msg}")
 
 if __name__ == "__main__":
     import uvicorn
