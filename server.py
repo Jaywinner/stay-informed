@@ -4,13 +4,14 @@ import time
 import re
 import logging
 import feedparser
+import concurrent.futures
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List, Dict
 import google.generativeai as genai
 
 logging.basicConfig(level=logging.INFO)
@@ -18,7 +19,7 @@ logger = logging.getLogger("stay-informed")
 
 app = FastAPI(
     title="Stay Informed - Live AI Intelligence Center",
-    description="Live AI analysis powered by Google Gemini AI with automatic rate limit handling."
+    description="Multi-field global news intelligence powered by Google Gemini AI."
 )
 
 app.add_middleware(
@@ -33,27 +34,41 @@ os.makedirs("templates", exist_ok=True)
 os.makedirs("static", exist_ok=True)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# --- SOURCES ---
+# --- EXPANDED PUBLIC SOURCES ACROSS DIVERSE FIELDS ---
 DOMAINS = {
     "politics": [
         {"name": "BBC Politics", "url": "http://feeds.bbci.co.uk/news/politics/rss.xml"},
-        {"name": "Politico", "url": "https://www.politico.com/rss/politicopulls.xml"}
+        {"name": "Politico", "url": "https://www.politico.com/rss/politicopulls.xml"},
+        {"name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml"}
     ],
     "football": [
         {"name": "Sky Sports Football", "url": "https://skysports.com/rss/12040"},
-        {"name": "ESPN FC", "url": "https://www.espn.com/espn/rss/soccer/news"}
+        {"name": "ESPN FC", "url": "https://www.espn.com/espn/rss/soccer/news"},
+        {"name": "BBC Football", "url": "http://feeds.bbci.co.uk/sport/football/rss.xml"}
     ],
     "tech": [
         {"name": "TechCrunch", "url": "https://techcrunch.com/feed/"},
-        {"name": "The Verge", "url": "https://www.theverge.com/rss/index.xml"}
+        {"name": "The Verge", "url": "https://www.theverge.com/rss/index.xml"},
+        {"name": "Wired", "url": "https://www.wired.com/feed/rss"}
     ],
     "finance": [
         {"name": "Yahoo Finance", "url": "https://finance.yahoo.com/news/rssindex"},
-        {"name": "Nairametrics", "url": "https://nairametrics.com/feed/"}
+        {"name": "Nairametrics", "url": "https://nairametrics.com/feed/"},
+        {"name": "CNBC Finance", "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html"}
     ],
     "culture": [
         {"name": "Variety", "url": "https://variety.com/feed/"},
-        {"name": "Hollywood Reporter", "url": "https://www.hollywoodreporter.com/feed/"}
+        {"name": "Hollywood Reporter", "url": "https://www.hollywoodreporter.com/feed/"},
+        {"name": "Rolling Stone", "url": "https://www.rollingstone.com/feed"}
+    ],
+    "science": [
+        {"name": "Nature News", "url": "https://www.nature.com/nature.rss"},
+        {"name": "Phys.org", "url": "https://phys.org/rss-feed/"},
+        {"name": "SciTechDaily", "url": "https://scitechdaily.com/feed/"}
+    ],
+    "crypto": [
+        {"name": "CoinDesk", "url": "https://www.coindesk.com/arc/outboundfeeds/rss/"},
+        {"name": "CoinTelegraph", "url": "https://cointelegraph.com/rss"}
     ]
 }
 
@@ -69,29 +84,22 @@ def get_genai_model(api_key: str):
     return genai.GenerativeModel("gemini-3.5-flash")
 
 def call_gemini_with_retry(model, prompt: str, max_retries: int = 3):
-    """
-    Executes generate_content with backoff and retry handling for 429 rate limit.
-    Extracts recommended delay seconds if provided in the error message.
-    """
+    """Executes generate_content with backoff and retry handling for 429 rate limit."""
     for attempt in range(max_retries):
         try:
             return model.generate_content(prompt)
         except Exception as e:
             err_msg = str(e)
             if "429" in err_msg or "ResourceExhausted" in err_msg or "Quota exceeded" in err_msg:
-                # Look for retry delay in seconds from error text
                 match = re.search(r'retry in (\d+(?:\.\d+)?)s', err_msg, re.IGNORECASE)
                 if not match:
                     match = re.search(r'seconds:\s*(\d+)', err_msg)
-                
                 wait_time = float(match.group(1)) if match else (10 * (attempt + 1))
-                # Add safety margin
                 wait_time = min(wait_time + 2, 45)
-                logger.warning(f"Rate limit 429 hit. Waiting {wait_time}s before attempt {attempt+1}/{max_retries}...")
+                logger.warning(f"Rate limit 429 hit. Waiting {wait_time}s before retry...")
                 time.sleep(wait_time)
             else:
                 raise e
-    # Final try
     return model.generate_content(prompt)
 
 class KeyVerifyRequest(BaseModel):
@@ -104,8 +112,6 @@ def verify_key(req: KeyVerifyRequest):
     
     clean_key = req.api_key.strip()
     try:
-        # Fast verification: validate key via model metadata endpoint (~200ms)
-        # Does not consume the 5 requests-per-minute generate_content free tier quota!
         genai.configure(api_key=clean_key)
         models_gen = genai.list_models()
         first_model = next(iter(models_gen), None)
@@ -191,28 +197,47 @@ Respond concisely and sharply (2 paragraphs max). Zero fluff."""
     return res.text.strip()
 
 # --- DATA FETCHING ---
-def fetch_feed(domain: str):
-    feeds = DOMAINS.get(domain, DOMAINS["politics"])
+def fetch_single_feed(source_info: Dict[str, str], domain: str, max_entries: int = 1) -> List[Dict]:
     items = []
-    for f in feeds:
-        try:
-            parsed = feedparser.parse(f["url"])
-            # Take top 1 from each source (2 total per domain) to respect Free Tier 5 RPM limit
-            for entry in parsed.entries[:1]:
-                title = entry.get("title", "Untitled")
-                link = entry.get("link", "#")
-                summary = entry.get("summary", entry.get("description", ""))
-                if summary:
-                    summary = BeautifulSoup(summary, "html.parser").get_text()
-                items.append({
-                    "title": title,
-                    "link": link,
-                    "source": f["name"],
-                    "summary": summary[:220] + "..." if len(summary) > 220 else summary,
-                    "domain": domain
-                })
-        except Exception as e:
-            logger.error(f"Feed error {f['name']}: {e}")
+    try:
+        parsed = feedparser.parse(source_info["url"])
+        for entry in parsed.entries[:max_entries]:
+            title = entry.get("title", "Untitled")
+            link = entry.get("link", "#")
+            summary = entry.get("summary", entry.get("description", ""))
+            if summary:
+                summary = BeautifulSoup(summary, "html.parser").get_text()
+            items.append({
+                "title": title,
+                "link": link,
+                "source": source_info["name"],
+                "summary": summary[:240] + "..." if len(summary) > 240 else summary,
+                "domain": domain
+            })
+    except Exception as e:
+        logger.error(f"Feed error {source_info['name']}: {e}")
+    return items
+
+def fetch_feed(domain: str) -> List[Dict]:
+    """Pulls news items across domain or aggregated across ALL domains."""
+    items = []
+    
+    if domain == "all":
+        # Pull 1 top headline from the primary source of each field
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+            future_to_dom = {
+                executor.submit(fetch_single_feed, sources[0], dom_name, 1): dom_name
+                for dom_name, sources in DOMAINS.items()
+            }
+            for future in concurrent.futures.as_completed(future_to_dom):
+                items.extend(future.result())
+        return items
+
+    sources = DOMAINS.get(domain, DOMAINS["politics"])
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        futures = [executor.submit(fetch_single_feed, s, domain, 1) for s in sources]
+        for f in concurrent.futures.as_completed(futures):
+            items.extend(f.result())
     return items
 
 # --- MODELS ---
@@ -244,6 +269,11 @@ def check_key_status(x_gemini_key: Optional[str] = Header(None)):
     key = resolve_api_key(x_gemini_key)
     return {"configured": bool(key)}
 
+@app.get("/api/domains")
+def get_domains():
+    """Returns the list of supported news domains."""
+    return {"domains": list(DOMAINS.keys())}
+
 @app.get("/api/radar/{domain}")
 def get_radar(domain: str, x_gemini_key: Optional[str] = Header(None)):
     key = resolve_api_key(x_gemini_key)
@@ -254,19 +284,22 @@ def get_radar(domain: str, x_gemini_key: Optional[str] = Header(None)):
     if not items:
         return {"domain": domain, "items": []}
     
+    # Cap total analysis items per batch to stay within Free Tier limits
+    max_items = 4 if domain == "all" else 3
+    selected_items = items[:max_items]
+
     enriched = []
-    for idx, item in enumerate(items):
+    for idx, item in enumerate(selected_items):
         try:
-            # Add a slight pacing pause between items to stay well within 5 RPM
             if idx > 0:
-                time.sleep(2)
-            intel = analyze_radar_item_with_ai(item["title"], item["summary"], item["source"], domain, key)
+                time.sleep(2)  # Request pacing to prevent 429
+            intel = analyze_radar_item_with_ai(item["title"], item["summary"], item["source"], item.get("domain", domain), key)
             enriched.append({**item, "intel": intel})
         except Exception as e:
             logger.error(f"Live AI analysis failed on item '{item['title']}': {e}")
             err_msg = str(e)
             if "429" in err_msg:
-                raise HTTPException(status_code=429, detail="Free Tier rate limit (5 RPM) hit. Waiting a moment before retrying.")
+                raise HTTPException(status_code=429, detail="Free Tier rate limit hit. Waiting a moment before retrying.")
             raise HTTPException(status_code=502, detail=f"AI Analysis Failed: {err_msg}")
             
     return {"domain": domain, "items": enriched}

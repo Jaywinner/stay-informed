@@ -82,10 +82,13 @@
         <div id="tab-radar" class="space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cyber-900 border border-slate-800 p-4 rounded-2xl">
                 <div class="flex flex-wrap gap-2" id="domain-tabs">
-                    <button onclick="switchDomain('politics')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-neon-indigo text-white shadow" data-domain="politics"><i class="fa-solid fa-landmark mr-1.5"></i> Politics</button>
+                    <button onclick="switchDomain('all')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-neon-indigo text-white shadow" data-domain="all"><i class="fa-solid fa-layer-group mr-1.5"></i> All Fields</button>
+                    <button onclick="switchDomain('politics')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="politics"><i class="fa-solid fa-landmark mr-1.5"></i> Politics</button>
                     <button onclick="switchDomain('football')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="football"><i class="fa-solid fa-futbol mr-1.5"></i> Football</button>
                     <button onclick="switchDomain('tech')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="tech"><i class="fa-solid fa-microchip mr-1.5"></i> Tech</button>
                     <button onclick="switchDomain('finance')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="finance"><i class="fa-solid fa-chart-line mr-1.5"></i> Finance</button>
+                    <button onclick="switchDomain('crypto')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="crypto"><i class="fa-brands fa-bitcoin mr-1.5"></i> Crypto</button>
+                    <button onclick="switchDomain('science')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="science"><i class="fa-solid fa-flask mr-1.5"></i> Science</button>
                     <button onclick="switchDomain('culture')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="culture"><i class="fa-solid fa-film mr-1.5"></i> Culture</button>
                 </div>
                 <button onclick="loadRadar(currentDomain)" class="text-xs text-slate-400 hover:text-neon-cyan flex items-center justify-center bg-cyber-800 px-3 py-2 rounded-xl border border-slate-700 transition-colors">
@@ -646,7 +649,7 @@
 
         window.onload = async () => {
             await initKeyStatus();
-            loadRadar('politics');
+            loadRadar('all');
         };
     </script>
 </body>
