@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from google import genai
+import google.generativeai as genai
 
 app = FastAPI(
     title="Stay Informed - Intelligence Command Center",
@@ -53,9 +53,13 @@ DOMAINS = {
 }
 
 def get_gemini():
-    key = os.environ.get("GOOGLE_API_KEY")
-    return genai.Client(api_key=key) if key else None
-
+    key = os.getenv("GOOGLE_API_KEY")
+    if not key:
+        return None
+    # Configure the Gemini SDK with the API key
+    genai.configure(api_key=key)
+    # Return a GenerativeModel ready for Gemini 3.5 Flash
+    return genai.GenerativeModel("gemini-3.5-flash")
 # --- AI ENGINES ---
 def analyze_radar_item(title: str, summary: str, source: str, domain: str):
     client = get_gemini()
