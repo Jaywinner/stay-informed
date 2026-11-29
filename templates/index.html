@@ -3,9 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stay Informed | AI De-Spin & Insider Intelligence</title>
-    <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#4f46e5">
+    <title>Stay Informed | Intelligence Command Center</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -13,7 +11,8 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: { 500: '#6366f1', 600: '#4f46e5', 950: '#090d16' }
+                        cyber: { 950: '#030712', 900: '#0b0f19', 800: '#111827', 700: '#1f2937' },
+                        neon: { indigo: '#6366f1', cyan: '#06b6d4', emerald: '#10b981', amber: '#f59e0b' }
                     }
                 }
             }
@@ -21,261 +20,256 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white pb-24">
+<body class="bg-cyber-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-neon-indigo selection:text-white pb-28">
 
-    <!-- Navbar -->
-    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+    <!-- Top Navigation -->
+    <header class="border-b border-slate-800 bg-cyber-900/90 backdrop-blur sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-500/30">
-                    <i class="fa-solid fa-brain text-xl"></i>
+                <div class="bg-gradient-to-tr from-neon-indigo to-neon-cyan p-2.5 rounded-xl text-white shadow-lg shadow-neon-indigo/30">
+                    <i class="fa-solid fa-radar text-lg"></i>
                 </div>
                 <div>
-                    <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Stay Informed</span>
-                    <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">Gemini AI Inside</span>
+                    <span class="text-base sm:text-lg font-black tracking-wider uppercase bg-gradient-to-r from-white via-indigo-200 to-neon-cyan bg-clip-text text-transparent">Stay Informed</span>
+                    <span class="hidden sm:inline-block ml-2 text-[10px] px-2 py-0.5 rounded-full bg-indigo-950 text-neon-cyan border border-indigo-800 uppercase font-mono">Command Center v3.0</span>
                 </div>
             </div>
-            <div class="flex items-center space-x-3">
-                <button onclick="loadDailyReport()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium text-xs px-3.5 py-2 rounded-xl transition-all shadow-lg shadow-emerald-600/30 flex items-center">
-                    <i class="fa-solid fa-file-lines mr-1.5"></i> Daily Digest
+
+            <!-- Workspace Switcher -->
+            <div class="flex items-center space-x-1 sm:space-x-2 bg-cyber-800 p-1 rounded-xl border border-slate-700/60">
+                <button onclick="switchTab('radar')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-neon-indigo text-white shadow" data-tab="radar">
+                    <i class="fa-solid fa-globe mr-1"></i> Radar
                 </button>
-                <button onclick="toggleChatDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3.5 py-2 rounded-xl transition-all shadow-lg shadow-indigo-600/30 flex items-center">
-                    <i class="fa-solid fa-comments mr-1.5"></i> Insider Chat
+                <button onclick="switchTab('debate')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white" data-tab="debate">
+                    <i class="fa-solid fa-comments-dollar mr-1"></i> Debate Arena
+                </button>
+                <button onclick="switchTab('custom')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white" data-tab="custom">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Intel Lab
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Hero & Controls -->
-    <section class="relative py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800/60 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
-        <div class="max-w-4xl mx-auto text-center relative z-10">
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
-                Cut Through The Spin. <br class="hidden sm:inline">
-                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Real AI De-Spin & Power Analysis</span>
-            </h1>
-            <p class="text-slate-400 text-sm sm:text-base mb-6 max-w-2xl mx-auto">
-                No canned templates. Google Gemini AI reads every headline live, exposes the PR spin, reveals cui bono, and prepares you with killer conversation cheat sheets.
-            </p>
-
-            <!-- Topic Tabs -->
-            <div class="flex flex-wrap justify-center gap-2 mb-6" id="topic-tabs">
-                <button onclick="switchTopic('nigeria')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" data-topic="nigeria">
-                    <img src="https://flagcdn.com/20x15/ng.png" alt="Nigeria" class="inline mr-1.5 rounded-sm"> Nigeria Intel
-                </button>
-                <button onclick="switchTopic('politics')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="politics">
-                    <i class="fa-solid fa-landmark mr-1.5"></i> Politics
-                </button>
-                <button onclick="switchTopic('football')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="football">
-                    <i class="fa-solid fa-futbol mr-1.5"></i> Football
-                </button>
-                <button onclick="switchTopic('tech')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="tech">
-                    <i class="fa-solid fa-microchip mr-1.5"></i> Tech
-                </button>
-                <button onclick="switchTopic('finance')" class="topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm transition-all bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800" data-topic="finance">
-                    <i class="fa-solid fa-chart-line mr-1.5"></i> Finance
-                </button>
-            </div>
-
-            <!-- Archive Date Filter -->
-            <div class="flex flex-wrap justify-center items-center gap-2 mb-6">
-                <span class="text-xs text-slate-400 mr-2"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Timeline:</span>
-                <button onclick="switchDay(0)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition-all shadow" data-day="0">Today</button>
-                <button onclick="switchDay(1)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all" data-day="1">Yesterday</button>
-                <button onclick="switchDay(2)" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all" data-day="2">2 Days Ago</button>
-            </div>
-
-            <!-- Custom Headline Input -->
-            <div class="max-w-2xl mx-auto flex gap-2">
-                <input type="text" id="custom-story-input" placeholder="Paste any custom headline or story to analyze live with AI..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500" onkeypress="if(event.key === 'Enter') analyzeCustomInput()">
-                <button onclick="analyzeCustomInput()" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-medium px-5 py-3 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/20 flex items-center">
-                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> De-Spin
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Main Content -->
+    <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="flex items-center justify-between mb-6">
-            <h2 class="text-lg font-bold flex items-center">
-                <i class="fa-solid fa-newspaper text-indigo-400 mr-2"></i> Briefings: <span id="topic-label" class="capitalize ml-1 text-indigo-400">Nigeria</span> (<span id="day-label">Today</span>)
-            </h2>
-            <button onclick="loadNews(currentTopic, currentDay)" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center transition-colors">
-                <i class="fa-solid fa-rotate mr-1.5"></i> Refresh Feed
-            </button>
+
+        <!-- TAB 1: RADAR FEED -->
+        <div id="tab-radar" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cyber-900 border border-slate-800 p-4 rounded-2xl">
+                <div class="flex flex-wrap gap-2" id="domain-tabs">
+                    <button onclick="switchDomain('politics')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-neon-indigo text-white shadow" data-domain="politics"><i class="fa-solid fa-landmark mr-1.5"></i> Politics</button>
+                    <button onclick="switchDomain('football')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="football"><i class="fa-solid fa-futbol mr-1.5"></i> Football</button>
+                    <button onclick="switchDomain('tech')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="tech"><i class="fa-solid fa-microchip mr-1.5"></i> Tech</button>
+                    <button onclick="switchDomain('finance')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="finance"><i class="fa-solid fa-chart-line mr-1.5"></i> Finance</button>
+                    <button onclick="switchDomain('culture')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="culture"><i class="fa-solid fa-film mr-1.5"></i> Culture</button>
+                </div>
+                <button onclick="loadRadar(currentDomain)" class="text-xs text-slate-400 hover:text-neon-cyan flex items-center justify-center bg-cyber-800 px-3 py-2 rounded-xl border border-slate-700 transition-colors">
+                    <i class="fa-solid fa-rotate mr-1.5"></i> Refresh Stream
+                </button>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="radar-spinner" class="hidden text-center py-24">
+                <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-neon-indigo border-t-transparent"></div>
+                <p class="text-slate-400 text-xs font-mono uppercase tracking-widest mt-3">Agentic de-spin pipeline running...</p>
+            </div>
+
+            <!-- Radar Cards Grid -->
+            <div id="radar-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
         </div>
 
-        <!-- Loading Spinner -->
-        <div id="loading-spinner" class="hidden text-center py-20">
-            <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent"></div>
-            <p class="text-slate-400 text-sm mt-3">Gemini AI analyzing power dynamics, PR spin & leverage...</p>
+        <!-- TAB 2: DEBATE ARENA -->
+        <div id="tab-debate" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-cyber-900 border border-slate-800 p-6 rounded-2xl shadow-2xl">
+                <h2 class="text-xl font-black mb-2 flex items-center">
+                    <i class="fa-solid fa-scale-balanced text-neon-amber mr-2.5"></i> Dual-AI Strategy Debate Arena
+                </h2>
+                <p class="text-xs text-slate-400 mb-6">Pit a Cynical Lobbyist against a Pragmatic Technocrat on any controversial headline or topic.</p>
+                
+                <div class="flex gap-2 mb-6">
+                    <input type="text" id="debate-topic-input" placeholder="e.g. Artificial Intelligence regulation or Central Bank CBDCs..." class="flex-1 bg-cyber-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-neon-indigo placeholder-slate-600">
+                    <button onclick="triggerDebate()" class="bg-gradient-to-r from-neon-indigo to-neon-cyan text-white font-bold text-xs px-6 py-3 rounded-xl uppercase tracking-wider shadow-lg hover:opacity-90 transition-all flex items-center">
+                        <i class="fa-solid fa-bolt mr-1.5"></i> Spar
+                    </button>
+                </div>
+
+                <div id="debate-spinner" class="hidden text-center py-16">
+                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-neon-amber border-t-transparent"></div>
+                    <p class="text-slate-400 text-xs font-mono mt-2">Simulating intellectual combat...</p>
+                </div>
+
+                <div id="debate-results" class="space-y-4"></div>
+            </div>
         </div>
 
-        <!-- Articles Grid -->
-        <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    </main>
-
-    <!-- Chat Drawer -->
-    <div id="chat-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex justify-end">
-        <div class="bg-slate-900 border-l border-slate-800 w-full max-w-lg h-full flex flex-col shadow-2xl">
-            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
-                <div class="flex items-center space-x-2">
-                    <div class="bg-indigo-600 p-1.5 rounded-lg text-white">
-                        <i class="fa-solid fa-user-secret"></i>
+        <!-- TAB 3: INTEL LAB -->
+        <div id="tab-custom" class="hidden space-y-6 max-w-3xl mx-auto">
+            <div class="bg-cyber-900 border border-slate-800 p-6 rounded-2xl shadow-2xl">
+                <h2 class="text-xl font-black mb-2 flex items-center">
+                    <i class="fa-solid fa-wand-magic-sparkles text-neon-cyan mr-2.5"></i> Custom Intel De-Spinner
+                </h2>
+                <p class="text-xs text-slate-400 mb-6">Input any headline, rumor, or executive quote to instantly extract the underground reality and power play.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Headline or Claim</label>
+                        <input type="text" id="custom-title" placeholder="e.g. Major corporation announces massive AI workforce restructuring..." class="w-full bg-cyber-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-neon-cyan placeholder-slate-600">
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm">AI Insider Strategist</h3>
-                        <p class="text-xs text-emerald-400" id="chat-context-badge">Ready for live discussion</p>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Context / Summary</label>
+                        <textarea id="custom-summary" rows="3" placeholder="Provide background details or public PR statement..." class="w-full bg-cyber-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-neon-cyan placeholder-slate-600"></textarea>
+                    </div>
+                    <button onclick="analyzeCustom()" class="w-full bg-gradient-to-r from-neon-indigo to-neon-cyan text-white font-bold text-xs py-3.5 rounded-xl uppercase tracking-wider shadow-lg hover:opacity-90 transition-all flex items-center justify-center">
+                        <i class="fa-solid fa-microscope mr-2"></i> Execute Deep De-Spin Analysis
+                    </button>
+                </div>
+
+                <div id="custom-spinner" class="hidden text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-neon-cyan border-t-transparent"></div>
+                    <p class="text-slate-400 text-xs font-mono mt-2">De-spinning narrative...</p>
+                </div>
+
+                <div id="custom-result" class="mt-6"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Floating Insider Chat Trigger -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button onclick="toggleChat()" class="bg-gradient-to-tr from-neon-indigo to-neon-cyan text-white p-4 rounded-full shadow-2xl shadow-neon-indigo/50 flex items-center justify-center hover:scale-105 transition-transform">
+            <i class="fa-solid fa-user-secret text-lg"></i>
+        </button>
+    </div>
+
+    <!-- Insider Chat Drawer -->
+    <div id="chat-drawer" class="fixed inset-0 z-50 hidden bg-cyber-950/80 backdrop-blur-sm flex justify-end">
+        <div class="bg-cyber-900 border-l border-slate-800 w-full max-w-md h-full flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-cyber-950">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-neon-indigo p-1.5 rounded-lg text-white">
+                        <i class="fa-solid fa-user-secret text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xs uppercase tracking-wider">Insider Terminal</h3>
+                        <div class="flex items-center space-x-1 mt-0.5">
+                            <span class="inline-block w-1.5 h-1.5 rounded-full bg-neon-emerald animate-pulse"></span>
+                            <span class="text-[10px] text-slate-400 font-mono">Active Persona: <span id="active-persona-label" class="text-neon-cyan">Strategist</span></span>
+                        </div>
                     </div>
                 </div>
-                <button onclick="toggleChatDrawer()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+                <button onclick="toggleChat()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-cyber-800">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 text-sm bg-slate-900">
-                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300">
-                    <span class="font-bold text-indigo-400 block mb-1">Strategist:</span>
-                    Let's dissect the headlines. Click "Discuss" on any briefing card or ask any question below to explore the unsaid truths.
+            <!-- Persona Selector -->
+            <div class="grid grid-cols-3 gap-1 p-2 bg-cyber-950 border-b border-slate-800 text-[10px] font-bold uppercase">
+                <button onclick="setPersona('strategist')" class="persona-btn py-1.5 px-2 rounded bg-neon-indigo text-white transition-all" data-persona="strategist">Strategist</button>
+                <button onclick="setPersona('contrarian')" class="persona-btn py-1.5 px-2 rounded bg-cyber-800 text-slate-400 hover:text-white transition-all" data-persona="contrarian">Contrarian</button>
+                <button onclick="setPersona('futurist')" class="persona-btn py-1.5 px-2 rounded bg-cyber-800 text-slate-400 hover:text-white transition-all" data-persona="futurist">Futurist</button>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 text-xs font-sans bg-cyber-900">
+                <div class="bg-cyber-950 p-3.5 rounded-xl border border-slate-800 text-slate-300">
+                    <span class="font-bold text-neon-cyan block mb-1">Terminal AI:</span>
+                    Connected. Ask me anything about power dynamics, capital flows, or hidden incentives.
                 </div>
             </div>
 
-            <div class="p-4 border-t border-slate-800 bg-slate-950 flex gap-2">
-                <input type="text" id="chat-input" placeholder="Ask about incentives, leverage, or power dynamics..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500" onkeypress="if(event.key === 'Enter') sendChatMessage()">
-                <button onclick="sendChatMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-3 rounded-xl text-sm font-medium transition-all shadow-lg shadow-indigo-600/20">
+            <!-- Chat Input -->
+            <div class="p-3 border-t border-slate-800 bg-cyber-950 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Query the intelligence terminal..." class="flex-1 bg-cyber-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-neon-indigo placeholder-slate-600 font-mono" onkeypress="if(event.key === 'Enter') sendChat()">
+                <button onclick="sendChat()" class="bg-neon-indigo hover:opacity-90 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Daily Digest Modal -->
-    <div id="daily-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
-            <div class="sticky top-0 bg-slate-900/90 backdrop-blur border-b border-slate-800 p-6 flex items-center justify-between z-10">
-                <div class="flex items-center space-x-2">
-                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">Digest</span>
-                    <span id="daily-date" class="text-xs text-slate-400">Date</span>
-                </div>
-                <button onclick="closeDailyModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-6" id="daily-content"></div>
-        </div>
-    </div>
-
-    <!-- Deep Dive Modal -->
-    <div id="modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
-            <div class="sticky top-0 bg-slate-900/90 backdrop-blur border-b border-slate-800 p-6 flex items-center justify-between z-10">
-                <div class="flex items-center space-x-2">
-                    <span id="modal-source" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">Source</span>
-                    <span id="modal-topic" class="text-xs text-slate-400 uppercase tracking-wider">Topic</span>
-                </div>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition-colors">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-6" id="modal-content"></div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
-        <p>Stay Informed — Real-Time Gemini AI De-Spin & Insider Intelligence.</p>
-    </footer>
-
-    <!-- Frontend Script -->
+    <!-- Script Workflow -->
     <script>
-        let currentTopic = 'nigeria';
-        let currentDay = 0;
-        let articlesData = [];
-        let activeDiscussionContext = '';
+        let currentDomain = 'politics';
+        let currentPersona = 'strategist';
 
-        async function switchTopic(topic) {
-            currentTopic = topic;
-            document.querySelectorAll('.topic-btn').forEach(btn => {
-                if (btn.dataset.topic === topic) {
-                    btn.className = "topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm bg-indigo-600 text-white shadow-lg shadow-indigo-600/30";
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-neon-indigo text-white shadow";
                 } else {
-                    btn.className = "topic-btn px-4 py-2 rounded-xl font-medium text-xs sm:text-sm bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800";
+                    btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white";
                 }
             });
-            document.getElementById('topic-label').innerText = topic;
-            await loadNews(currentTopic, currentDay);
+            ['radar', 'debate', 'custom'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+            });
+            if (tab === 'radar') loadRadar(currentDomain);
         }
 
-        async function switchDay(day) {
-            currentDay = day;
-            document.querySelectorAll('.day-btn').forEach(btn => {
-                if (parseInt(btn.dataset.day) === day) {
-                    btn.className = "day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition-all shadow";
+        async function switchDomain(domain) {
+            currentDomain = domain;
+            document.querySelectorAll('.domain-btn').forEach(btn => {
+                if (btn.dataset.domain === domain) {
+                    btn.className = "domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-neon-indigo text-white shadow";
                 } else {
-                    btn.className = "day-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all";
+                    btn.className = "domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700";
                 }
             });
-            const labels = ["Today", "Yesterday", "2 Days Ago"];
-            document.getElementById('day-label').innerText = labels[day];
-            await loadNews(currentTopic, currentDay);
+            await loadRadar(domain);
         }
 
-        async function loadNews(topic, day) {
-            const container = document.getElementById('articles-container');
-            const spinner = document.getElementById('loading-spinner');
-            
+        async function loadRadar(domain) {
+            const container = document.getElementById('radar-container');
+            const spinner = document.getElementById('radar-spinner');
             spinner.classList.remove('hidden');
             container.innerHTML = '';
 
             try {
-                const res = await fetch(`/api/news/${topic}?day=${day}`);
+                const res = await fetch(`/api/radar/${domain}`);
                 const data = await res.json();
-                articlesData = data.articles;
-                renderArticles(articlesData);
+                renderRadarItems(data.items);
             } catch (err) {
                 console.error(err);
-                container.innerHTML = `<p class="text-rose-400 text-center col-span-3 py-10">Failed to load briefings. Please try again.</p>`;
+                container.innerHTML = `<p class="text-rose-400 text-center col-span-2 py-12 font-mono text-xs">Failed to connect to intelligence feed.</p>`;
             } finally {
                 spinner.classList.add('hidden');
             }
         }
 
-        function renderArticles(articles) {
-            const container = document.getElementById('articles-container');
+        function renderRadarItems(items) {
+            const container = document.getElementById('radar-container');
             container.innerHTML = '';
 
-            if (!articles || articles.length === 0) {
-                container.innerHTML = `<p class="text-slate-400 text-center col-span-3 py-10">No briefings found for this topic.</p>`;
-                return;
-            }
-
-            articles.forEach((art, index) => {
-                const analysis = art.analysis || {};
+            items.forEach((item, idx) => {
+                const intel = item.intel || {};
                 const card = document.createElement('div');
-                card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-500/50 transition-all shadow-xl group";
+                card.className = "bg-cyber-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-neon-indigo/50 transition-all shadow-xl group";
                 card.innerHTML = `
                     <div>
-                        <div class="flex items-center justify-between text-xs mb-3">
-                            <span class="font-semibold text-indigo-300 bg-indigo-950 px-2.5 py-1 rounded-full border border-indigo-950">${art.source}</span>
-                            <span class="text-slate-500">${art.published}</span>
+                        <div class="flex items-center justify-between text-xs mb-3 font-mono">
+                            <span class="text-neon-cyan bg-cyan-950/60 px-2.5 py-1 rounded-full border border-cyan-900/50">${item.source}</span>
+                            <a href="${item.link}" target="_blank" class="text-slate-400 hover:text-white flex items-center"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Source</a>
                         </div>
-                        <h3 class="font-bold text-base mb-2 group-hover:text-indigo-300 transition-colors line-clamp-2">${art.title}</h3>
-                        <p class="text-xs text-slate-400 mb-4 line-clamp-3">${art.summary}</p>
+                        <h3 class="font-bold text-sm sm:text-base mb-2 group-hover:text-indigo-300 transition-colors">${item.title}</h3>
+                        <p class="text-xs text-slate-400 mb-4 line-clamp-2">${item.summary}</p>
                         
-                        <div class="bg-indigo-950/40 border border-indigo-900/50 rounded-xl p-3 mb-4">
-                            <div class="text-xs font-semibold text-indigo-400 mb-1 flex items-center">
-                                <i class="fa-solid fa-user-secret mr-1.5"></i> Gemini AI De-Spin
+                        <div class="bg-indigo-950/30 border border-indigo-900/50 rounded-xl p-3.5 space-y-2 mb-4">
+                            <div class="text-[11px] font-black text-neon-amber uppercase tracking-wider font-mono flex items-center">
+                                <i class="fa-solid fa-bolt mr-1.5"></i> ${intel.headline_verdict || 'Strategy Brief'}
                             </div>
-                            <p class="text-xs text-slate-300 line-clamp-2">${analysis.brutal_truth || analysis.overview || ''}</p>
+                            <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-neon-cyan">Underground Reality:</strong> ${intel.underground_reality}</p>
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-indigo-900/40 text-[11px]">
+                                <div><strong class="text-neon-emerald">Gain:</strong> ${intel.gainers}</div>
+                                <div><strong class="text-rose-400">Loss:</strong> ${intel.losers}</div>
+                            </div>
                         </div>
                     </div>
                     
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
-                        <button onclick="openModal(${index})" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3 py-2.5 rounded-xl transition-all shadow-md flex items-center flex-1 justify-center">
-                            <i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i> Deep Dive
-                        </button>
-                        <button onclick="startDiscussion(${index})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3.5 py-2.5 rounded-xl transition-all shadow-md flex items-center justify-center" title="Discuss with AI">
-                            <i class="fa-solid fa-comments"></i>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400 font-mono italic">" ${intel.tactical_angle} "</span>
+                        <button onclick="discussItem('${item.title.replace(/'/g, "\\'")}')" class="bg-cyber-800 hover:bg-cyber-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg border border-slate-700 transition-colors flex items-center">
+                            <i class="fa-solid fa-comments mr-1 text-neon-indigo"></i> Discuss
                         </button>
                     </div>
                 `;
@@ -283,117 +277,133 @@
             });
         }
 
-        function openModal(index) {
-            const art = articlesData[index];
-            const analysis = art.analysis || {};
-            
-            document.getElementById('modal-source').innerText = art.source;
-            document.getElementById('modal-topic').innerText = art.topic;
+        async function triggerDebate() {
+            const topic = document.getElementById('debate-topic-input').value.trim();
+            if (!topic) return;
 
-            const content = document.getElementById('modal-content');
-            content.innerHTML = `
-                <div>
-                    <h2 class="text-lg font-bold mb-2">${art.title}</h2>
-                    <a href="${art.link}" target="_blank" class="text-xs text-indigo-400 hover:underline flex items-center mb-4">
-                        <i class="fa-solid fa-link mr-1"></i> Read original article on ${art.source}
-                    </a>
-                    <p class="text-xs sm:text-sm text-slate-300 bg-slate-950 p-4 rounded-xl border border-slate-800">${art.summary}</p>
-                </div>
+            const results = document.getElementById('debate-results');
+            const spinner = document.getElementById('debate-spinner');
+            spinner.classList.remove('hidden');
+            results.innerHTML = '';
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center">
-                            <i class="fa-solid fa-masks-theater mr-2"></i> PR Spin & Narrative
-                        </h4>
-                        <p class="text-xs text-slate-300 leading-relaxed">${analysis.spin}</p>
-                    </div>
-                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                        <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center">
-                            <i class="fa-solid fa-scale-balanced mr-2"></i> Cui Bono (Gain & Loss)
-                        </h4>
-                        <p class="text-xs text-slate-300 leading-relaxed mb-2"><strong class="text-emerald-300">Gain:</strong> ${analysis.gainers}</p>
-                        <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-rose-300">Loss:</strong> ${analysis.losers}</p>
-                    </div>
-                </div>
-
-                <div class="bg-indigo-950/30 border border-indigo-900/50 p-5 rounded-xl">
-                    <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2 flex items-center">
-                        <i class="fa-solid fa-user-secret mr-2"></i> Gemini AI Brutal Reality Check
-                    </h4>
-                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${analysis.brutal_truth}</p>
-                </div>
-
-                <div class="bg-slate-950 p-5 rounded-xl border border-slate-800">
-                    <div class="flex items-center justify-between mb-3">
-                        <h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center">
-                            <i class="fa-solid fa-comments mr-2"></i> Conversation Cheat Sheet
-                        </h4>
-                        <button onclick="copyCheatSheet(${index})" class="text-xs text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-colors flex items-center">
-                            <i class="fa-solid fa-copy mr-1"></i> Copy
-                        </button>
-                    </div>
-                    <div class="space-y-3 text-xs text-slate-300" id="cheat-sheet-box">
-                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
-                            <span class="font-bold text-indigo-400 block mb-1">Hot Take:</span>
-                            <p>${analysis.cheat_sheet ? analysis.cheat_sheet.hot_take : ''}</p>
+            try {
+                const res = await fetch('/api/debate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic })
+                });
+                const data = await res.json();
+                
+                let html = `<div class="space-y-4">`;
+                data.turns.forEach((turn, i) => {
+                    const isLobbyist = turn.speaker.includes('Lobbyist');
+                    html += `
+                        <div class="bg-cyber-950 border ${isLobbyist ? 'border-amber-900/60' : 'border-indigo-900/60'} p-4 rounded-xl">
+                            <span class="font-mono text-xs font-bold ${isLobbyist ? 'text-neon-amber' : 'text-neon-cyan'} block mb-1">
+                                <i class="fa-solid ${isLobbyist ? 'fa-mask' : 'fa-brain'} mr-1.5"></i> ${turn.speaker}
+                            </span>
+                            <p class="text-xs text-slate-300 leading-relaxed">${turn.statement}</p>
                         </div>
-                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
-                            <span class="font-bold text-cyan-400 block mb-1">Killer Question:</span>
-                            <p>${analysis.cheat_sheet ? analysis.cheat_sheet.killer_question : ''}</p>
-                        </div>
-                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
-                            <span class="font-bold text-rose-400 block mb-1">Trap to Avoid:</span>
-                            <p>${analysis.cheat_sheet ? analysis.cheat_sheet.trap_to_avoid : ''}</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.getElementById('modal').classList.remove('hidden');
+                    `;
+                });
+                html += `</div>`;
+                results.innerHTML = html;
+            } catch (err) {
+                console.error(err);
+                results.innerHTML = `<p class="text-rose-400 text-center font-mono text-xs">Debate simulation failed.</p>`;
+            } finally {
+                spinner.classList.add('hidden');
+            }
         }
 
-        function closeModal() {
-            document.getElementById('modal').classList.add('hidden');
+        async function analyzeCustom() {
+            const title = document.getElementById('custom-title').value.trim();
+            const summary = document.getElementById('custom-summary').value.trim();
+            if (!title) return;
+
+            const resultBox = document.getElementById('custom-result');
+            const spinner = document.getElementById('custom-spinner');
+            spinner.classList.remove('hidden');
+            resultBox.innerHTML = '';
+
+            try {
+                const res = await fetch('/api/analyze-custom', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, summary: summary || title, source: 'Custom Input', domain: 'custom' })
+                });
+                const data = await res.json();
+                const intel = data.intel;
+
+                resultBox.innerHTML = `
+                    <div class="bg-cyber-950 border border-indigo-900/60 p-5 rounded-2xl space-y-4">
+                        <div class="text-xs font-mono text-neon-cyan font-bold uppercase tracking-wider">De-Spin Verdict: ${intel.headline_verdict}</div>
+                        <div><strong class="text-slate-300 block text-xs mb-1">Mainstream Spin:</strong><p class="text-xs text-slate-400">${intel.mainstream_spin}</p></div>
+                        <div><strong class="text-neon-amber block text-xs mb-1">Underground Reality:</strong><p class="text-xs text-slate-300">${intel.underground_reality}</p></div>
+                        <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-800">
+                            <div><strong class="text-neon-emerald">Gainers:</strong> ${intel.gainers}</div>
+                            <div><strong class="text-rose-400">Losers:</strong> ${intel.losers}</div>
+                        </div>
+                        <div class="bg-cyber-900 p-3 rounded-xl border border-slate-800 text-xs italic text-indigo-300">
+                            <strong>Tactical Angle:</strong> "${intel.tactical_angle}"
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                console.error(err);
+                resultBox.innerHTML = `<p class="text-rose-400 font-mono text-xs text-center">Analysis failed.</p>`;
+            } finally {
+                spinner.classList.add('hidden');
+            }
         }
 
-        function toggleChatDrawer() {
+        function toggleChat() {
             document.getElementById('chat-drawer').classList.toggle('hidden');
         }
 
-        function startDiscussion(index) {
-            const art = articlesData[index];
-            activeDiscussionContext = art.title;
-            document.getElementById('chat-context-badge').innerText = `Discussing: "${art.title.substring(0, 30)}..."`;
-            toggleChatDrawer();
-            
+        function setPersona(persona) {
+            currentPersona = persona;
+            document.getElementById('active-persona-label').innerText = persona.toUpperCase();
+            document.querySelectorAll('.persona-btn').forEach(btn => {
+                if (btn.dataset.persona === persona) {
+                    btn.className = "persona-btn py-1.5 px-2 rounded bg-neon-indigo text-white transition-all";
+                } else {
+                    btn.className = "persona-btn py-1.5 px-2 rounded bg-cyber-800 text-slate-400 hover:text-white transition-all";
+                }
+            });
+        }
+
+        function discussItem(title) {
+            toggleChat();
             const chatMessages = document.getElementById('chat-messages');
             chatMessages.innerHTML += `
-                <div class="bg-slate-950 p-4 rounded-xl border border-indigo-900 text-slate-300">
-                    <span class="font-bold text-indigo-400 block mb-1">Strategist:</span>
-                    We are now discussing: <strong>"${art.title}"</strong>. What are your thoughts or questions on this?
+                <div class="bg-cyber-950 p-3 rounded-xl border border-indigo-900 text-slate-300">
+                    <span class="font-bold text-neon-indigo block mb-1">Terminal AI:</span>
+                    Context loaded: <strong>"${title}"</strong>. Let's dissect the leverage and incentives. What's your take?
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        async function sendChatMessage() {
+        async function sendChat() {
             const input = document.getElementById('chat-input');
             const query = input.value.trim();
             if (!query) return;
 
             const chatMessages = document.getElementById('chat-messages');
             chatMessages.innerHTML += `
-                <div class="bg-indigo-950/60 p-3 rounded-xl border border-indigo-900/60 ml-6 text-slate-200">
-                    <span class="font-bold text-indigo-400 block mb-1">You:</span>
+                <div class="bg-cyber-950 p-3 rounded-xl border border-slate-800 ml-4 text-slate-200">
+                    <span class="font-bold text-neon-cyan block mb-1">You:</span>
                     ${query}
                 </div>
             `;
             input.value = '';
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
-            const loadingId = 'loading-' + Date.now();
+            const loadingId = 'chat-load-' + Date.now();
             chatMessages.innerHTML += `
-                <div id="${loadingId}" class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-400 mr-6">
-                    <i class="fa-solid fa-spinner animate-spin mr-2"></i> Gemini AI analyzing...
+                <div id="${loadingId}" class="bg-cyber-950 p-3 rounded-xl border border-slate-800 text-slate-400 font-mono text-[11px]">
+                    <i class="fa-solid fa-spinner animate-spin mr-1.5"></i> Querying persona...
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -402,110 +412,26 @@
                 const res = await fetch('/api/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: query, context: activeDiscussionContext })
+                    body: JSON.stringify({ query, persona: currentPersona, context: '' })
                 });
                 const data = await res.json();
                 document.getElementById(loadingId).remove();
                 chatMessages.innerHTML += `
-                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 mr-6">
-                        <span class="font-bold text-emerald-400 block mb-1">Strategist:</span>
-                        <div class="whitespace-pre-line">${data.response}</div>
+                    <div class="bg-cyber-950 p-3.5 rounded-xl border border-slate-800 text-slate-300">
+                        <span class="font-bold text-neon-indigo block mb-1">${currentPersona.toUpperCase()} AI:</span>
+                        <div class="whitespace-pre-line">${data.reply}</div>
                     </div>
                 `;
             } catch (err) {
                 console.error(err);
-                document.getElementById(loadingId).innerHTML = `<span class="text-rose-400">Connection error.</span>`;
+                document.getElementById(loadingId).innerHTML = `<span class="text-rose-400">Transmission error.</span>`;
             } finally {
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
         }
 
-        async function analyzeCustomInput() {
-            const input = document.getElementById('custom-story-input');
-            const val = input.value.trim();
-            if (!val) return;
-
-            const container = document.getElementById('articles-container');
-            const spinner = document.getElementById('loading-spinner');
-            spinner.classList.remove('hidden');
-            container.innerHTML = '';
-
-            try {
-                const res = await fetch('/api/analyze', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ title: val, summary: `Custom user query: ${val}`, source: 'Custom Headline', topic: currentTopic, link: '#' })
-                });
-                const data = await res.json();
-                articlesData = [data, ...articlesData];
-                renderArticles(articlesData);
-                input.value = '';
-            } catch (err) {
-                console.error(err);
-                alert('Analysis failed');
-            } finally {
-                spinner.classList.add('hidden');
-            }
-        }
-
-        async function loadDailyReport() {
-            const modal = document.getElementById('daily-modal');
-            const content = document.getElementById('daily-content');
-            content.innerHTML = `<div class="text-center py-12"><div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent"></div><p class="text-xs text-slate-400 mt-2">Generating Daily Intelligence Digest...</p></div>`;
-            modal.classList.remove('hidden');
-
-            try {
-                const res = await fetch('/api/daily-report');
-                const digest = await res.json();
-                document.getElementById('daily-date').innerText = digest.date;
-
-                let html = `
-                    <div class="bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-900/50 p-5 rounded-2xl mb-6">
-                        <h2 class="text-xl font-extrabold text-emerald-300 mb-1">${digest.edition}</h2>
-                        <p class="text-xs text-slate-300">Unfiltered AI intelligence brief across Nigeria, politics, football, tech, and finance.</p>
-                    </div>
-                `;
-
-                digest.sections.forEach(sec => {
-                    html += `<div class="mb-8"><h3 class="text-lg font-bold text-indigo-400 mb-4 border-b border-slate-800 pb-2"><i class="fa-solid fa-layer-group mr-2"></i> ${sec.topic}</h3><div class="space-y-4">`;
-                    sec.items.forEach(item => {
-                        html += `
-                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-                                    <span class="font-semibold text-indigo-300">${item.source}</span>
-                                    <a href="${item.link}" target="_blank" class="text-indigo-400 hover:underline"><i class="fa-solid fa-link mr-1"></i> Source</a>
-                                </div>
-                                <h4 class="font-bold text-sm mb-1">${item.title}</h4>
-                                <p class="text-xs text-slate-400 mb-3">${item.summary}</p>
-                                <div class="bg-indigo-950/40 border border-indigo-900/40 p-3 rounded-lg text-xs text-slate-300">
-                                    <strong class="text-indigo-400 block mb-1">Brutal Reality:</strong>
-                                    ${item.analysis.brutal_truth}
-                                </div>
-                            </div>
-                        `;
-                    });
-                    html += `</div></div>`;
-                });
-                content.innerHTML = html;
-            } catch (err) {
-                console.error(err);
-                content.innerHTML = `<p class="text-rose-400 text-center py-10">Failed to load daily digest.</p>`;
-            }
-        }
-
-        function closeDailyModal() {
-            document.getElementById('daily-modal').classList.add('hidden');
-        }
-
-        function copyCheatSheet(index) {
-            const cs = articlesData[index].analysis.cheat_sheet || {};
-            const text = `HOT TAKE: ${cs.hot_take}\n\nKILLER QUESTION: ${cs.killer_question}\n\nTRAP TO AVOID: ${cs.trap_to_avoid}`;
-            navigator.clipboard.writeText(text);
-            alert('Cheat sheet copied to clipboard!');
-        }
-
         window.onload = () => {
-            loadNews('nigeria', 0);
+            loadRadar('politics');
         };
     </script>
 </body>
