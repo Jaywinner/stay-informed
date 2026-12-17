@@ -337,8 +337,13 @@ def stream_gemini_rest(prompt: str, api_key: str, model: str = GEMINI_MODEL):
             _thinking_config[model] = cfg
             logger.info(f"Chat using thinkingConfig={cfg}")
 
-            for line in resp.iter_lines(decode_unicode=True):
-                if not line or not line.startswith("data: "):
+            # Gemini's SSE content-type carries no charset, so requests would fall
+            # back to latin-1 and mangle every curly quote and dash.
+            for raw in resp.iter_lines(decode_unicode=False):
+                if not raw:
+                    continue
+                line = raw.decode("utf-8", "replace")
+                if not line.startswith("data: "):
                     continue
                 payload = line[6:].strip()
                 if payload in ("[DONE]", ""):
