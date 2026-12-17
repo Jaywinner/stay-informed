@@ -21,6 +21,7 @@ logger = logging.getLogger("stay-informed")
 
 ENV_FILE = os.environ.get("ENV_FILE", ".env")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+CHAT_MODEL = os.environ.get("GEMINI_CHAT_MODEL", GEMINI_MODEL)
 GEMINI_API_BASE = os.environ.get("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta")
 CHAT_TIMEOUT = int(os.environ.get("CHAT_TIMEOUT", "120"))
 RADAR_CACHE_TTL = int(os.environ.get("RADAR_CACHE_TTL", "300"))
@@ -473,6 +474,7 @@ class ChatRequest(BaseModel):
     query: str
     persona: str = "strategist"
     context: str = ""
+    model: Optional[str] = None
 
 
 # --- ROUTES ---
@@ -603,6 +605,7 @@ def chat_stream(req: ChatRequest, x_gemini_key: Optional[str] = Header(None)):
         raise HTTPException(status_code=401, detail="NO_API_KEY: Please enter and verify your Gemini API key on the dashboard.")
 
     prompt = build_chat_prompt(req.query, req.persona, req.context)
+    model = (req.model or CHAT_MODEL).strip()
 
     def sse(payload: dict) -> str:
         return f"data: {json.dumps(payload)}\n\n"
@@ -612,7 +615,7 @@ def chat_stream(req: ChatRequest, x_gemini_key: Optional[str] = Header(None)):
         for attempt in range(3):
             emitted = False
             try:
-                for text in stream_gemini_rest(prompt, key):
+                for text in stream_gemini_rest(prompt, key, model):
                     emitted = True
                     yield sse({"delta": text})
                 yield sse({"done": True})
