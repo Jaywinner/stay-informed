@@ -617,42 +617,65 @@
             input.value = '';
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
-            const loadingId = 'chat-load-' + Date.now();
+            const bubbleId = 'chat-reply-' + Date.now();
             chatMessages.innerHTML += `
-                <div id="${loadingId}" class="bg-cyber-950 p-3 rounded-xl border border-slate-800 text-slate-400 font-mono text-[11px]">
-                    <i class="fa-solid fa-spinner animate-spin mr-1.5"></i> Live Gemini thinking...
+                <div id="${bubbleId}" class="bg-cyber-950 p-3.5 rounded-xl border border-slate-800 text-slate-300">
+                    <span class="font-bold text-neon-indigo block mb-1">${currentPersona.toUpperCase()} AI:</span>
+                    <div class="whitespace-pre-line" data-content><span class="text-slate-500 font-mono text-[11px]"><i class="fa-solid fa-spinner animate-spin mr-1.5"></i>Live Gemini thinking...</span></div>
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
+            const target = document.querySelector(`#${bubbleId} [data-content]`);
+            let text = '';
+
             try {
-                const res = await fetch('/api/chat', {
+                const res = await fetch('/api/chat/stream', {
                     method: 'POST',
                     headers: getAuthHeaders(),
                     body: JSON.stringify({ query, persona: currentPersona, context: '' })
                 });
 
                 if (res.status === 401) {
-                    document.getElementById(loadingId).remove();
-                    chatMessages.innerHTML += `
-                        <div class="bg-cyber-950 p-3.5 rounded-xl border border-amber-800 text-neon-amber">
-                            Gemini API Key required. Please verify your key at the top of the dashboard.
-                        </div>
-                    `;
+                    target.innerHTML = `<span class="text-neon-amber">Gemini API Key required. Please verify your key at the top of the dashboard.</span>`;
                     return;
                 }
+                if (!res.ok || !res.body) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.detail || 'Stream failed');
+                }
 
-                const data = await res.json();
-                document.getElementById(loadingId).remove();
-                chatMessages.innerHTML += `
-                    <div class="bg-cyber-950 p-3.5 rounded-xl border border-slate-800 text-slate-300">
-                        <span class="font-bold text-neon-indigo block mb-1">${currentPersona.toUpperCase()} AI:</span>
-                        <div class="whitespace-pre-line">${data.reply}</div>
-                    </div>
-                `;
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const frames = buffer.split('\n\n');
+                    buffer = frames.pop();
+                    for (const frame of frames) {
+                        const line = frame.split('\n').find(l => l.startsWith('data: '));
+                        if (!line) continue;
+                        let evt;
+                        try { evt = JSON.parse(line.slice(6)); } catch (e) { continue; }
+                        if (evt.delta) {
+                            if (!text) target.textContent = '';
+                            text += evt.delta;
+                            target.textContent = text;
+                            chatMessages.scrollTop = chatMessages.scrollHeight;
+                        } else if (evt.error) {
+                            target.innerHTML = `<span class="text-rose-400">Transmission error: ${evt.error}</span>`;
+                        } else if (evt.status && !text) {
+                            target.innerHTML = `<span class="text-slate-500 font-mono text-[11px]"><i class="fa-solid fa-spinner animate-spin mr-1.5"></i>${evt.status}</span>`;
+                        }
+                    }
+                }
+                if (!text) target.textContent = '(no response)';
             } catch (err) {
                 console.error(err);
-                document.getElementById(loadingId).innerHTML = `<span class="text-rose-400">Transmission error: ${err.message}</span>`;
+                target.innerHTML = `<span class="text-rose-400">Transmission error: ${err.message}</span>`;
             } finally {
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }

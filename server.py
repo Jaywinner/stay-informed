@@ -10,7 +10,7 @@ import requests
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, List, Dict
@@ -265,21 +265,23 @@ Provide a 4-turn clash formatted strictly as a raw JSON array of objects (no mar
     return json.loads(strip_code_fences(res.text))
 
 
-def agent_chat_with_ai(query: str, persona: str, context: str, api_key: str):
-    model = get_genai_model(api_key)
+def build_chat_prompt(query: str, persona: str, context: str) -> str:
     persona_prompts = {
         "strategist": "You are a cynical, brilliant political strategist and elite lobbyist. Focus on leverage, power, and capital.",
         "contrarian": "You are an aggressive intellectual contrarian. Challenge every consensus view immediately with brutal logic.",
         "futurist": "You are a high-speed technological and financial futurist. Focus on second-order effects and structural disruption."
     }
     system_prompt = persona_prompts.get(persona, persona_prompts["strategist"])
-    prompt = f"""{system_prompt}
+    return f"""{system_prompt}
 Context: "{context}"
 User Query: "{query}"
 
 Respond concisely and sharply (2 paragraphs max). Zero fluff."""
 
-    res = call_gemini_with_retry(model, prompt)
+
+def agent_chat_with_ai(query: str, persona: str, context: str, api_key: str):
+    model = get_genai_model(api_key)
+    res = call_gemini_with_retry(model, build_chat_prompt(query, persona, context))
     return res.text.strip()
 
 
@@ -491,6 +493,53 @@ def chat_endpoint(req: ChatRequest, x_gemini_key: Optional[str] = Header(None)):
         if "429" in err_msg:
             raise HTTPException(status_code=429, detail="Rate limit exceeded. Please wait a few seconds and try again.")
         raise HTTPException(status_code=502, detail=f"Gemini AI Chat Failed: {err_msg}")
+
+
+@app.post("/api/chat/stream")
+def chat_stream(req: ChatRequest, x_gemini_key: Optional[str] = Header(None)):
+    """Same reply as /api/chat, but emitted token-by-token so the UI fills in live."""
+    key = resolve_api_key(x_gemini_key)
+    if not key:
+        raise HTTPException(status_code=401, detail="NO_API_KEY: Please enter and verify your Gemini API key on the dashboard.")
+
+    prompt = build_chat_prompt(req.query, req.persona, req.context)
+
+    def sse(payload: dict) -> str:
+        return f"data: {json.dumps(payload)}\n\n"
+
+    def event_stream():
+        model = get_genai_model(key)
+        emitted = False
+        for attempt in range(3):
+            try:
+                for chunk in model.generate_content(prompt, stream=True):
+                    try:
+                        text = chunk.text
+                    except Exception:
+                        text = ""
+                    if text:
+                        emitted = True
+                        yield sse({"delta": text})
+                yield sse({"done": True})
+                return
+            except Exception as e:
+                err_msg = str(e)
+                rate_limited = "429" in err_msg or "ResourceExhausted" in err_msg or "Quota exceeded" in err_msg
+                if rate_limited and not emitted and attempt < 2:
+                    wait_time = min(10 * (attempt + 1), 20)
+                    logger.warning(f"Chat stream rate limited. Retrying in {wait_time}s...")
+                    yield sse({"status": f"Rate limited, retrying in {wait_time}s..."})
+                    time.sleep(wait_time)
+                    continue
+                logger.error(f"AI Chat stream failed: {err_msg}")
+                yield sse({"error": err_msg})
+                return
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"}
+    )
 
 
 if __name__ == "__main__":
