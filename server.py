@@ -293,9 +293,13 @@ def agent_chat_with_ai(query: str, persona: str, context: str, api_key: str):
 THINKING_CANDIDATES: List[Optional[Dict]] = [
     {"thinkingBudget": 0},
     {"thinkingLevel": "low"},
+    {"thinkingLevel": "minimal"},
+    {"thinkingLevel": "LOW"},
+    {"thinking_budget": 0},
     None,
 ]
 _thinking_config: Dict[str, Optional[Dict]] = {}
+_thinking_probe: Dict[str, List[str]] = {}
 
 
 def stream_gemini_rest(prompt: str, api_key: str, model: str = GEMINI_MODEL):
@@ -323,6 +327,7 @@ def stream_gemini_rest(prompt: str, api_key: str, model: str = GEMINI_MODEL):
                 last_err = resp.text[:400]
                 if "thinking" not in last_err.lower():
                     raise RuntimeError(f"400 {last_err}")
+                _thinking_probe.setdefault(model, []).append(f"{cfg} -> 400: {last_err[:120]}")
                 logger.warning(f"thinkingConfig {cfg} rejected, trying next: {last_err}")
                 _thinking_config.pop(model, None)
                 continue
@@ -483,7 +488,30 @@ def dashboard():
 @app.get("/api/key-status")
 def check_key_status(x_gemini_key: Optional[str] = Header(None)):
     key = resolve_api_key(x_gemini_key)
-    return {"configured": bool(key)}
+    return {
+        "configured": bool(key),
+        "model": GEMINI_MODEL,
+        "thinking": _thinking_config.get(GEMINI_MODEL, "unprobed"),
+        "thinking_probe": _thinking_probe.get(GEMINI_MODEL, []),
+    }
+
+
+@app.get("/api/models")
+def list_models(x_gemini_key: Optional[str] = Header(None)):
+    """Lists the models this key can call, so a faster one can be picked."""
+    key = resolve_api_key(x_gemini_key)
+    if not key:
+        raise HTTPException(status_code=401, detail="NO_API_KEY: Please enter and verify your Gemini API key on the dashboard.")
+    try:
+        genai.configure(api_key=key)
+        names = [
+            m.name.replace("models/", "")
+            for m in genai.list_models()
+            if "generateContent" in getattr(m, "supported_generation_methods", [])
+        ]
+        return {"models": sorted(names)}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Model listing failed: {e}")
 
 
 @app.get("/api/domains")
