@@ -295,8 +295,6 @@ THINKING_CANDIDATES: List[Optional[Dict]] = [
     {"thinkingBudget": 0},
     {"thinkingLevel": "low"},
     {"thinkingLevel": "minimal"},
-    {"thinkingLevel": "LOW"},
-    {"thinking_budget": 0},
     None,
 ]
 _thinking_config: Dict[str, Optional[Dict]] = {}
@@ -326,7 +324,8 @@ def stream_gemini_rest(prompt: str, api_key: str, model: str = GEMINI_MODEL):
         ) as resp:
             if resp.status_code == 400:
                 last_err = resp.text[:400]
-                if "thinking" not in last_err.lower():
+                # Only a rejected thinkingConfig is worth retrying; a bad key is not.
+                if "api key" in last_err.lower() or "API_KEY_INVALID" in last_err:
                     raise RuntimeError(f"400 {last_err}")
                 _thinking_probe.setdefault(model, []).append(f"{cfg} -> 400: {last_err[:120]}")
                 logger.warning(f"thinkingConfig {cfg} rejected, trying next: {last_err}")
