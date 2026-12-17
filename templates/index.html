@@ -621,13 +621,19 @@
             chatMessages.innerHTML += `
                 <div id="${bubbleId}" class="bg-cyber-950 p-3.5 rounded-xl border border-slate-800 text-slate-300">
                     <span class="font-bold text-neon-indigo block mb-1">${currentPersona.toUpperCase()} AI:</span>
-                    <div class="whitespace-pre-line" data-content><span class="text-slate-500 font-mono text-[11px]"><i class="fa-solid fa-spinner animate-spin mr-1.5"></i>Live Gemini thinking...</span></div>
+                    <div class="whitespace-pre-line" data-content><span class="text-slate-500 font-mono text-[11px]"><i class="fa-solid fa-spinner animate-spin mr-1.5"></i><span data-spinner>Live Gemini thinking...</span></span></div>
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
             const target = document.querySelector(`#${bubbleId} [data-content]`);
             let text = '';
+            let statusText = 'Live Gemini thinking...';
+            const startedAt = Date.now();
+            const ticker = setInterval(() => {
+                const sp = target.querySelector('[data-spinner]');
+                if (sp) sp.textContent = `${statusText} ${Math.round((Date.now() - startedAt) / 1000)}s`;
+            }, 500);
 
             try {
                 const res = await fetch('/api/chat/stream', {
@@ -666,9 +672,10 @@
                             target.textContent = text;
                             chatMessages.scrollTop = chatMessages.scrollHeight;
                         } else if (evt.error) {
+                            clearInterval(ticker);
                             target.innerHTML = `<span class="text-rose-400">Transmission error: ${evt.error}</span>`;
                         } else if (evt.status && !text) {
-                            target.innerHTML = `<span class="text-slate-500 font-mono text-[11px]"><i class="fa-solid fa-spinner animate-spin mr-1.5"></i>${evt.status}</span>`;
+                            statusText = evt.status;
                         }
                     }
                 }
@@ -677,6 +684,7 @@
                 console.error(err);
                 target.innerHTML = `<span class="text-rose-400">Transmission error: ${err.message}</span>`;
             } finally {
+                clearInterval(ticker);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
         }

@@ -21,6 +21,8 @@ logger = logging.getLogger("stay-informed")
 
 ENV_FILE = os.environ.get("ENV_FILE", ".env")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+GEMINI_API_BASE = os.environ.get("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta")
+CHAT_TIMEOUT = int(os.environ.get("CHAT_TIMEOUT", "120"))
 RADAR_CACHE_TTL = int(os.environ.get("RADAR_CACHE_TTL", "300"))
 FEED_TIMEOUT = int(os.environ.get("FEED_TIMEOUT", "8"))
 
@@ -285,6 +287,76 @@ def agent_chat_with_ai(query: str, persona: str, context: str, api_key: str):
     return res.text.strip()
 
 
+# The legacy google-generativeai SDK cannot send thinkingConfig, and on Gemini 3.x
+# the default reasoning pass can stall the first token for a minute. These are tried
+# in order until the API accepts one; the winner is remembered per model.
+THINKING_CANDIDATES: List[Optional[Dict]] = [
+    {"thinkingBudget": 0},
+    {"thinkingLevel": "low"},
+    None,
+]
+_thinking_config: Dict[str, Optional[Dict]] = {}
+
+
+def stream_gemini_rest(prompt: str, api_key: str, model: str = GEMINI_MODEL):
+    """Yields text deltas straight from the REST streamGenerateContent endpoint."""
+    url = f"{GEMINI_API_BASE}/models/{model}:streamGenerateContent?alt=sse"
+    if model in _thinking_config:
+        candidates = [_thinking_config[model]]
+    else:
+        candidates = THINKING_CANDIDATES
+
+    last_err = ""
+    for cfg in candidates:
+        body: Dict = {"contents": [{"parts": [{"text": prompt}]}]}
+        if cfg:
+            body["generationConfig"] = {"thinkingConfig": cfg}
+
+        with requests.post(
+            url,
+            json=body,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            stream=True,
+            timeout=CHAT_TIMEOUT,
+        ) as resp:
+            if resp.status_code == 400:
+                last_err = resp.text[:400]
+                if "thinking" not in last_err.lower():
+                    raise RuntimeError(f"400 {last_err}")
+                logger.warning(f"thinkingConfig {cfg} rejected, trying next: {last_err}")
+                _thinking_config.pop(model, None)
+                continue
+            if resp.status_code != 200:
+                raise RuntimeError(f"{resp.status_code} {resp.text[:400]}")
+
+            _thinking_config[model] = cfg
+            logger.info(f"Chat using thinkingConfig={cfg}")
+
+            for line in resp.iter_lines(decode_unicode=True):
+                if not line or not line.startswith("data: "):
+                    continue
+                payload = line[6:].strip()
+                if payload in ("[DONE]", ""):
+                    return
+                try:
+                    evt = json.loads(payload)
+                except Exception:
+                    continue
+
+                blocked = evt.get("promptFeedback", {}).get("blockReason")
+                if blocked:
+                    raise RuntimeError(f"Prompt blocked: {blocked}")
+
+                for cand in evt.get("candidates", []):
+                    for part in cand.get("content", {}).get("parts", []):
+                        text = part.get("text")
+                        if text:
+                            yield text
+            return
+
+    raise RuntimeError(last_err or "Gemini request failed")
+
+
 # --- DATA FETCHING ---
 def download_feed(url: str) -> bytes:
     resp = requests.get(
@@ -508,18 +580,13 @@ def chat_stream(req: ChatRequest, x_gemini_key: Optional[str] = Header(None)):
         return f"data: {json.dumps(payload)}\n\n"
 
     def event_stream():
-        model = get_genai_model(key)
-        emitted = False
+        yield sse({"status": "Contacting Gemini..."})
         for attempt in range(3):
+            emitted = False
             try:
-                for chunk in model.generate_content(prompt, stream=True):
-                    try:
-                        text = chunk.text
-                    except Exception:
-                        text = ""
-                    if text:
-                        emitted = True
-                        yield sse({"delta": text})
+                for text in stream_gemini_rest(prompt, key):
+                    emitted = True
+                    yield sse({"delta": text})
                 yield sse({"done": True})
                 return
             except Exception as e:
