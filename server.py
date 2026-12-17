@@ -22,6 +22,7 @@ logger = logging.getLogger("stay-informed")
 ENV_FILE = os.environ.get("ENV_FILE", ".env")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 CHAT_MODEL = os.environ.get("GEMINI_CHAT_MODEL", "gemini-3.1-flash-lite")
+RADAR_MODEL = os.environ.get("GEMINI_RADAR_MODEL", GEMINI_MODEL)
 GEMINI_API_BASE = os.environ.get("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta")
 CHAT_TIMEOUT = int(os.environ.get("CHAT_TIMEOUT", "120"))
 RADAR_CACHE_TTL = int(os.environ.get("RADAR_CACHE_TTL", "300"))
@@ -153,9 +154,9 @@ def forget_api_key() -> None:
 
 
 # --- GEMINI ---
-def get_genai_model(api_key: str):
+def get_genai_model(api_key: str, name: str = GEMINI_MODEL):
     genai.configure(api_key=api_key)
-    return genai.GenerativeModel(GEMINI_MODEL)
+    return genai.GenerativeModel(name)
 
 
 def call_gemini_with_retry(model, prompt: str, max_retries: int = 3):
@@ -225,7 +226,7 @@ def delete_key():
 
 # --- PURE AI ENGINES (NO HARDCODED MOCKS) ---
 def analyze_radar_item_with_ai(title: str, summary: str, source: str, domain: str, api_key: str):
-    model = get_genai_model(api_key)
+    model = get_genai_model(api_key, RADAR_MODEL)
     prompt = f"""You are Lead Intelligence Analyst at a high-stakes strategy firm.
 Analyze this news item with zero filter:
 Domain: {domain} | Source: {source}
@@ -498,6 +499,7 @@ def check_key_status(x_gemini_key: Optional[str] = Header(None)):
         "configured": bool(key),
         "model": GEMINI_MODEL,
         "chat_model": CHAT_MODEL,
+        "radar_model": RADAR_MODEL,
         "thinking": _thinking_config,
         "thinking_probe": _thinking_probe,
     }
