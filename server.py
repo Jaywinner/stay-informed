@@ -21,7 +21,7 @@ logger = logging.getLogger("stay-informed")
 
 ENV_FILE = os.environ.get("ENV_FILE", ".env")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
-CHAT_MODEL = os.environ.get("GEMINI_CHAT_MODEL", GEMINI_MODEL)
+CHAT_MODEL = os.environ.get("GEMINI_CHAT_MODEL", "gemini-3.1-flash-lite")
 GEMINI_API_BASE = os.environ.get("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta")
 CHAT_TIMEOUT = int(os.environ.get("CHAT_TIMEOUT", "120"))
 RADAR_CACHE_TTL = int(os.environ.get("RADAR_CACHE_TTL", "300"))
@@ -492,8 +492,9 @@ def check_key_status(x_gemini_key: Optional[str] = Header(None)):
     return {
         "configured": bool(key),
         "model": GEMINI_MODEL,
-        "thinking": _thinking_config.get(GEMINI_MODEL, "unprobed"),
-        "thinking_probe": _thinking_probe.get(GEMINI_MODEL, []),
+        "chat_model": CHAT_MODEL,
+        "thinking": _thinking_config,
+        "thinking_probe": _thinking_probe,
     }
 
 
