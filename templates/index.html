@@ -66,12 +66,14 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <input type="password" id="api-key-input" placeholder="Paste your Google Gemini API key..." class="bg-cyber-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-neon-indigo w-full sm:w-72">
-                    <button onclick="verifyAndSaveKey()" id="verify-key-btn" class="bg-neon-indigo hover:bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0">
-                        <i class="fa-solid fa-check"></i> Verify & Activate
-                    </button>
+                    <div id="key-input-row" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <input type="password" id="api-key-input" placeholder="Paste your Google Gemini API key..." class="bg-cyber-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-neon-indigo w-full sm:w-72">
+                        <button onclick="verifyAndSaveKey()" id="verify-key-btn" class="bg-neon-indigo hover:bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-check"></i> Verify & Activate
+                        </button>
+                    </div>
                     <button onclick="clearSavedKey()" id="clear-key-btn" class="hidden bg-cyber-800 hover:bg-slate-700 text-slate-400 hover:text-rose-400 text-xs px-3 py-2 rounded-xl border border-slate-700 transition-all shrink-0">
-                        Clear
+                        Change Key
                     </button>
                 </div>
             </div>
@@ -91,7 +93,7 @@
                     <button onclick="switchDomain('science')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="science"><i class="fa-solid fa-flask mr-1.5"></i> Science</button>
                     <button onclick="switchDomain('culture')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="culture"><i class="fa-solid fa-film mr-1.5"></i> Culture</button>
                 </div>
-                <button onclick="loadRadar(currentDomain)" class="text-xs text-slate-400 hover:text-neon-cyan flex items-center justify-center bg-cyber-800 px-3 py-2 rounded-xl border border-slate-700 transition-colors">
+                <button onclick="loadRadar(currentDomain, true)" class="text-xs text-slate-400 hover:text-neon-cyan flex items-center justify-center bg-cyber-800 px-3 py-2 rounded-xl border border-slate-700 transition-colors">
                     <i class="fa-solid fa-rotate mr-1.5"></i> Refresh & Analyze
                 </button>
             </div>
@@ -160,6 +162,8 @@
                                 <option value="finance">Finance</option>
                                 <option value="football">Football</option>
                                 <option value="culture">Culture</option>
+                                <option value="science">Science</option>
+                                <option value="crypto">Crypto</option>
                             </select>
                         </div>
                     </div>
@@ -225,7 +229,7 @@
 
     <!-- JS Logic -->
     <script>
-        let currentDomain = 'politics';
+        let currentDomain = 'all';
         let currentPersona = 'strategist';
 
         function getStoredKey() {
@@ -271,9 +275,9 @@
                     input.value = '';
                     updateKeyUI(true, 'Gemini API Key Verified & Active');
                     statusMsg.className = 'text-xs mt-3 font-mono text-neon-emerald';
-                    statusMsg.innerText = '✓ Success: Live AI verified. Refreshing radar with real AI analysis...';
+                    statusMsg.innerText = '✓ Success: key verified and saved on the server. You will not be asked again. Refreshing radar with real AI analysis...';
                     setTimeout(() => {
-                        loadRadar(currentDomain);
+                        loadRadar(currentDomain, true);
                     }, 1000);
                 } else {
                     statusMsg.className = 'text-xs mt-3 font-mono text-rose-400';
@@ -288,26 +292,33 @@
             }
         }
 
-        function clearSavedKey() {
+        async function clearSavedKey() {
             localStorage.removeItem('stay_informed_gemini_key');
+            try {
+                await fetch('/api/key', { method: 'DELETE' });
+            } catch (e) {}
             updateKeyUI(false, 'No Key Configured');
             const statusMsg = document.getElementById('key-status-msg');
             statusMsg.className = 'text-xs mt-3 font-mono text-slate-400';
             statusMsg.innerText = 'Key cleared. Enter your Gemini API key above to run AI analysis.';
             statusMsg.classList.remove('hidden');
+            document.getElementById('api-key-input').focus();
         }
 
         function updateKeyUI(hasKey, label) {
             const badge = document.getElementById('key-badge');
             const clearBtn = document.getElementById('clear-key-btn');
+            const inputRow = document.getElementById('key-input-row');
             if (hasKey) {
                 badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-neon-emerald border border-emerald-800 font-mono";
                 badge.innerText = '● Live AI Active';
                 clearBtn.classList.remove('hidden');
+                inputRow.classList.add('hidden');
             } else {
                 badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-rose-950 text-neon-rose border border-rose-800 font-mono";
                 badge.innerText = '○ Key Required';
                 clearBtn.classList.add('hidden');
+                inputRow.classList.remove('hidden');
             }
         }
 
@@ -354,14 +365,14 @@
             loadRadar(domain);
         }
 
-        async function loadRadar(domain) {
+        async function loadRadar(domain, force = false) {
             const container = document.getElementById('radar-container');
             const spinner = document.getElementById('radar-spinner');
             spinner.classList.remove('hidden');
             container.innerHTML = '';
 
             try {
-                const res = await fetch('/api/radar/' + domain, {
+                const res = await fetch('/api/radar/' + domain + (force ? '?refresh=true' : ''), {
                     headers: getAuthHeaders()
                 });
                 
