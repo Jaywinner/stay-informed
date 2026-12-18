@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stay Informed | Live AI Intelligence Center</title>
+    <title>Stay Informed</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -11,226 +11,213 @@
             theme: {
                 extend: {
                     colors: {
-                        cyber: { 950: '#030712', 900: '#0b0f19', 800: '#111827', 700: '#1f2937' },
-                        neon: { indigo: '#6366f1', cyan: '#06b6d4', emerald: '#10b981', amber: '#f59e0b', rose: '#f43f5e' }
+                        ink: '#0a0a0b',
+                        surface: '#0f0f11',
+                        line: '#1d1d20',
+                        dim: '#9c9c98',
+                        faint: '#74746f',
+                        sand: '#d6c6a0',
+                        gain: '#8fb98a',
+                        loss: '#c08f8f'
                     }
                 }
             }
         }
     </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        html { -webkit-font-smoothing: antialiased; }
+        body { font-feature-settings: "cv11", "ss01"; }
+        ::selection { background: #d6c6a0; color: #0a0a0b; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #26262a; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #35353a; }
+        summary::-webkit-details-marker { display: none; }
+        .skeleton {
+            background: linear-gradient(90deg, #131315 25%, #1c1c1f 37%, #131315 63%);
+            background-size: 400% 100%;
+            animation: shimmer 1.7s ease infinite;
+        }
+        @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+    </style>
 </head>
-<body class="bg-cyber-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-neon-indigo selection:text-white pb-28">
+<body class="bg-ink text-[#e9e9e7] min-h-screen antialiased">
 
-    <!-- Top Navigation -->
-    <header class="border-b border-slate-800 bg-cyber-900/90 backdrop-blur sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="bg-gradient-to-tr from-neon-indigo to-neon-cyan p-2.5 rounded-xl text-white shadow-lg shadow-neon-indigo/30">
-                    <i class="fa-solid fa-brain text-lg"></i>
-                </div>
-                <div>
-                    <span class="text-base sm:text-lg font-black tracking-wider uppercase bg-gradient-to-r from-white via-indigo-200 to-neon-cyan bg-clip-text text-transparent">Stay Informed</span>
-                    <span class="hidden sm:inline-block ml-2 text-[10px] px-2 py-0.5 rounded-full bg-indigo-950 text-neon-cyan border border-indigo-800 uppercase font-mono">Gemini 3.5 Flash</span>
-                </div>
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-ink/85 backdrop-blur border-b border-line">
+        <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-[11px] sm:text-[12px] font-medium tracking-[0.18em] sm:tracking-[0.2em] uppercase text-white whitespace-nowrap">Stay Informed</span>
+                <span id="model-tag" class="hidden sm:inline text-[10px] tracking-[0.12em] uppercase text-faint truncate"></span>
             </div>
-
-            <!-- Workspace Switcher -->
-            <div class="flex items-center space-x-1 sm:space-x-2 bg-cyber-800 p-1 rounded-xl border border-slate-700/60">
-                <button onclick="switchTab('radar')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-neon-indigo text-white shadow" data-tab="radar">
-                    <i class="fa-solid fa-globe mr-1"></i> Radar
-                </button>
-                <button onclick="switchTab('debate')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white" data-tab="debate">
-                    <i class="fa-solid fa-scale-balanced mr-1"></i> AI Debate
-                </button>
-                <button onclick="switchTab('custom')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white" data-tab="custom">
-                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Intel Lab
-                </button>
-            </div>
+            <nav class="flex items-center gap-4 sm:gap-6 shrink-0">
+                <button onclick="switchTab('radar')" data-tab="radar" class="tab-btn text-[12px] text-white">Radar</button>
+                <button onclick="switchTab('debate')" data-tab="debate" class="tab-btn text-[12px] text-dim hover:text-white transition-colors">Debate</button>
+                <button onclick="switchTab('custom')" data-tab="custom" class="tab-btn text-[12px] text-dim hover:text-white transition-colors">Lab</button>
+                <span class="h-3.5 w-px bg-line"></span>
+                <button onclick="toggleChat()" class="text-[12px] text-dim hover:text-white transition-colors">Strategist</button>
+            </nav>
         </div>
     </header>
 
-    <!-- Main Workspace -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <main class="mx-auto max-w-3xl px-6 lg:px-8 py-10">
 
-        <!-- API KEY BANNER / CONTROLLER -->
-        <div id="key-card" class="bg-cyber-900 border border-slate-800 rounded-2xl p-5 shadow-2xl transition-all">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-key text-neon-amber"></i>
-                        <h3 class="font-bold text-sm text-slate-200">Gemini AI Key Authentication</h3>
-                        <span id="key-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">Checking...</span>
-                    </div>
-                    <p class="text-xs text-slate-400">Strict mode enabled: All intelligence outputs must be freshly generated by Google Gemini AI. No simulated or canned responses.</p>
+        <!-- Key status -->
+        <details id="key-panel" class="group border-b border-line pb-4 mb-10">
+            <summary class="flex items-center gap-2.5 cursor-pointer list-none text-[10px] uppercase tracking-[0.16em] text-dim hover:text-white transition-colors">
+                <span id="key-dot" class="h-1.5 w-1.5 rounded-full bg-loss"></span>
+                <span id="key-summary-text">Checking key</span>
+                <span class="ml-auto text-faint group-open:rotate-180 transition-transform duration-200 text-[9px]">▼</span>
+            </summary>
+            <div class="mt-6 space-y-5">
+                <p class="text-[12px] text-faint leading-relaxed max-w-lg">Every verdict is generated live by Google Gemini. Nothing is canned or simulated.</p>
+                <div id="key-input-row" class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <input type="password" id="api-key-input" placeholder="Paste your Gemini API key" class="flex-1 bg-transparent border-b border-line focus:border-sand outline-none text-[13px] py-2 text-white placeholder-faint transition-colors">
+                    <button onclick="verifyAndSaveKey()" id="verify-key-btn" class="text-[10px] uppercase tracking-[0.16em] text-sand hover:text-white transition-colors shrink-0">Verify</button>
                 </div>
+                <button onclick="clearSavedKey()" id="clear-key-btn" class="hidden text-[10px] uppercase tracking-[0.16em] text-faint hover:text-loss transition-colors">Replace key</button>
+                <div id="key-status-msg" class="hidden text-[12px]"></div>
+            </div>
+        </details>
 
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <div id="key-input-row" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                        <input type="password" id="api-key-input" placeholder="Paste your Google Gemini API key..." class="bg-cyber-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-neon-indigo w-full sm:w-72">
-                        <button onclick="verifyAndSaveKey()" id="verify-key-btn" class="bg-neon-indigo hover:bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-check"></i> Verify & Activate
-                        </button>
+        <!-- Radar -->
+        <div id="tab-radar">
+            <div class="flex items-center justify-between gap-6 mb-10">
+                <div id="domain-tabs" class="flex flex-wrap gap-x-5 gap-y-2">
+                    <button onclick="switchDomain('all')" data-domain="all" class="domain-btn text-[10px] uppercase tracking-[0.14em] text-white">All</button>
+                    <button onclick="switchDomain('politics')" data-domain="politics" class="domain-btn text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors">Politics</button>
+                    <button onclick="switchDomain('football')" data-domain="football" class="domain-btn text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors">Football</button>
+                    <button onclick="switchDomain('tech')" data-domain="tech" class="domain-btn text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors">Tech</button>
+                    <button onclick="switchDomain('finance')" data-domain="finance" class="domain-btn text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors">Finance</button>
+                    <button onclick="switchDomain('crypto')" data-domain="crypto" class="domain-btn text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors">Crypto</button>
+                    <button onclick="switchDomain('science')" data-domain="science" class="domain-btn text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors">Science</button>
+                    <button onclick="switchDomain('culture')" data-domain="culture" class="domain-btn text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors">Culture</button>
+                </div>
+                <button onclick="loadRadar(currentDomain, true)" class="text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors shrink-0">Refresh ↻</button>
+            </div>
+
+            <div id="radar-spinner" class="hidden">
+                <div class="py-8 first:pt-0">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="skeleton h-2.5 w-32 rounded"></div>
+                        <div class="skeleton h-2.5 w-12 rounded"></div>
                     </div>
-                    <button onclick="clearSavedKey()" id="clear-key-btn" class="hidden bg-cyber-800 hover:bg-slate-700 text-slate-400 hover:text-rose-400 text-xs px-3 py-2 rounded-xl border border-slate-700 transition-all shrink-0">
-                        Change Key
-                    </button>
+                    <div class="skeleton h-5 w-3/4 rounded mb-4"></div>
+                    <div class="skeleton h-3 w-full rounded mb-2.5"></div>
+                    <div class="skeleton h-3 w-5/6 rounded"></div>
+                </div>
+                <div class="py-8">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="skeleton h-2.5 w-24 rounded"></div>
+                        <div class="skeleton h-2.5 w-12 rounded"></div>
+                    </div>
+                    <div class="skeleton h-5 w-2/3 rounded mb-4"></div>
+                    <div class="skeleton h-3 w-full rounded mb-2.5"></div>
+                    <div class="skeleton h-3 w-4/6 rounded"></div>
                 </div>
             </div>
-            <div id="key-status-msg" class="text-xs mt-3 font-mono hidden"></div>
+
+            <div id="radar-container" class="divide-y divide-line"></div>
         </div>
 
-        <!-- TAB 1: RADAR FEED -->
-        <div id="tab-radar" class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cyber-900 border border-slate-800 p-4 rounded-2xl">
-                <div class="flex flex-wrap gap-2" id="domain-tabs">
-                    <button onclick="switchDomain('all')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-neon-indigo text-white shadow" data-domain="all"><i class="fa-solid fa-layer-group mr-1.5"></i> All Fields</button>
-                    <button onclick="switchDomain('politics')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="politics"><i class="fa-solid fa-landmark mr-1.5"></i> Politics</button>
-                    <button onclick="switchDomain('football')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="football"><i class="fa-solid fa-futbol mr-1.5"></i> Football</button>
-                    <button onclick="switchDomain('tech')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="tech"><i class="fa-solid fa-microchip mr-1.5"></i> Tech</button>
-                    <button onclick="switchDomain('finance')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="finance"><i class="fa-solid fa-chart-line mr-1.5"></i> Finance</button>
-                    <button onclick="switchDomain('crypto')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="crypto"><i class="fa-brands fa-bitcoin mr-1.5"></i> Crypto</button>
-                    <button onclick="switchDomain('science')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="science"><i class="fa-solid fa-flask mr-1.5"></i> Science</button>
-                    <button onclick="switchDomain('culture')" class="domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700" data-domain="culture"><i class="fa-solid fa-film mr-1.5"></i> Culture</button>
-                </div>
-                <button onclick="loadRadar(currentDomain, true)" class="text-xs text-slate-400 hover:text-neon-cyan flex items-center justify-center bg-cyber-800 px-3 py-2 rounded-xl border border-slate-700 transition-colors">
-                    <i class="fa-solid fa-rotate mr-1.5"></i> Refresh & Analyze
-                </button>
+        <!-- Debate -->
+        <div id="tab-debate" class="hidden max-w-2xl">
+            <h2 class="text-[24px] font-light text-white tracking-tight">Debate</h2>
+            <p class="mt-2 text-[13px] text-dim leading-relaxed">A cynical lobbyist against a pragmatic technocrat, generated fresh for any topic.</p>
+
+            <div class="mt-10 flex items-end gap-4 border-b border-line focus-within:border-sand transition-colors pb-2">
+                <input type="text" id="debate-topic-input" placeholder="Topic" class="flex-1 bg-transparent outline-none text-[14px] text-white placeholder-faint">
+                <button onclick="triggerDebate()" class="text-[10px] uppercase tracking-[0.16em] text-sand hover:text-white transition-colors shrink-0 pb-0.5">Spar →</button>
             </div>
 
-            <!-- Loading Spinner -->
-            <div id="radar-spinner" class="hidden text-center py-20 bg-cyber-900 border border-slate-800 rounded-2xl">
-                <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-neon-indigo border-t-transparent"></div>
-                <p class="text-slate-300 text-xs font-mono uppercase tracking-widest mt-3">Live Gemini AI reading feeds and calculating power dynamics...</p>
-            </div>
-
-            <!-- Radar Cards Grid -->
-            <div id="radar-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            <div id="debate-spinner" class="hidden py-16 text-[10px] uppercase tracking-[0.16em] text-faint">Generating</div>
+            <div id="debate-results" class="mt-12 space-y-12"></div>
         </div>
 
-        <!-- TAB 2: DEBATE ARENA -->
-        <div id="tab-debate" class="hidden space-y-6 max-w-4xl mx-auto">
-            <div class="bg-cyber-900 border border-slate-800 p-6 rounded-2xl shadow-2xl">
-                <h2 class="text-xl font-black mb-2 flex items-center">
-                    <i class="fa-solid fa-scale-balanced text-neon-amber mr-2.5"></i> Live Gemini AI Debate Arena
-                </h2>
-                <p class="text-xs text-slate-400 mb-6">Pit a Cynical Lobbyist against a Pragmatic Technocrat. Gemini generates every perspective fresh on demand.</p>
-                
-                <div class="flex gap-2 mb-6">
-                    <input type="text" id="debate-topic-input" placeholder="e.g. AI copyright, Central Bank CBDCs, Saudi football transfers..." class="flex-1 bg-cyber-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-neon-indigo placeholder-slate-600">
-                    <button onclick="triggerDebate()" class="bg-gradient-to-r from-neon-indigo to-neon-cyan text-white font-bold text-xs px-6 py-3 rounded-xl uppercase tracking-wider shadow-lg hover:opacity-90 transition-all flex items-center">
-                        <i class="fa-solid fa-bolt mr-1.5"></i> Spar AI
-                    </button>
-                </div>
+        <!-- Lab -->
+        <div id="tab-custom" class="hidden max-w-2xl">
+            <h2 class="text-[24px] font-light text-white tracking-tight">Lab</h2>
+            <p class="mt-2 text-[13px] text-dim leading-relaxed">Paste any headline and get the incentives underneath it.</p>
 
-                <div id="debate-spinner" class="hidden text-center py-16">
-                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-neon-amber border-t-transparent"></div>
-                    <p class="text-slate-400 text-xs font-mono mt-2">Gemini AI orchestrating strategist debate...</p>
+            <div class="mt-10 space-y-8">
+                <label class="block">
+                    <span class="text-[10px] uppercase tracking-[0.16em] text-faint">Headline</span>
+                    <input type="text" id="custom-title" placeholder="What was announced" class="mt-2 w-full bg-transparent border-b border-line focus:border-sand outline-none text-[14px] py-2 text-white placeholder-faint transition-colors">
+                </label>
+                <label class="block">
+                    <span class="text-[10px] uppercase tracking-[0.16em] text-faint">Context</span>
+                    <textarea id="custom-summary" rows="3" placeholder="Background, PR statement, snippet" class="mt-2 w-full bg-transparent border-b border-line focus:border-sand outline-none text-[14px] py-2 text-white placeholder-faint resize-none transition-colors"></textarea>
+                </label>
+                <div class="grid grid-cols-2 gap-8">
+                    <label class="block">
+                        <span class="text-[10px] uppercase tracking-[0.16em] text-faint">Source</span>
+                        <input type="text" id="custom-source" placeholder="Optional" class="mt-2 w-full bg-transparent border-b border-line focus:border-sand outline-none text-[13px] py-2 text-white placeholder-faint transition-colors">
+                    </label>
+                    <label class="block">
+                        <span class="text-[10px] uppercase tracking-[0.16em] text-faint">Domain</span>
+                        <select id="custom-domain" class="mt-2 w-full bg-transparent border-b border-line focus:border-sand outline-none text-[13px] py-2 text-white transition-colors">
+                            <option class="bg-surface" value="politics">Politics</option>
+                            <option class="bg-surface" value="tech">Tech</option>
+                            <option class="bg-surface" value="finance">Finance</option>
+                            <option class="bg-surface" value="football">Football</option>
+                            <option class="bg-surface" value="culture">Culture</option>
+                            <option class="bg-surface" value="science">Science</option>
+                            <option class="bg-surface" value="crypto">Crypto</option>
+                        </select>
+                    </label>
                 </div>
-
-                <div id="debate-results" class="space-y-4"></div>
             </div>
-        </div>
 
-        <!-- TAB 3: INTEL LAB -->
-        <div id="tab-custom" class="hidden space-y-6 max-w-4xl mx-auto">
-            <div class="bg-cyber-900 border border-slate-800 p-6 rounded-2xl shadow-2xl">
-                <h2 class="text-xl font-black mb-2 flex items-center">
-                    <i class="fa-solid fa-wand-magic-sparkles text-neon-cyan mr-2.5"></i> Custom Intel Lab
-                </h2>
-                <p class="text-xs text-slate-400 mb-6">Paste any custom headline or story to strip PR spin and extract hidden incentives with Gemini AI.</p>
-                
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-mono text-slate-400 mb-1">Headline / Event Title</label>
-                        <input type="text" id="custom-title" placeholder="e.g. Mega-Corp announces massive restructuring for AI readiness" class="w-full bg-cyber-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-neon-indigo">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-mono text-slate-400 mb-1">Context / Summary</label>
-                        <textarea id="custom-summary" rows="3" placeholder="Provide background details, PR statement, or news snippet..." class="w-full bg-cyber-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-slate-100 focus:outline-none focus:border-neon-indigo"></textarea>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-mono text-slate-400 mb-1">Source (Optional)</label>
-                            <input type="text" id="custom-source" placeholder="e.g. Wall Street Journal" class="w-full bg-cyber-950 border border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-100 focus:outline-none focus:border-neon-indigo">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-mono text-slate-400 mb-1">Domain</label>
-                            <select id="custom-domain" class="w-full bg-cyber-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-neon-indigo">
-                                <option value="politics">Politics</option>
-                                <option value="tech">Tech</option>
-                                <option value="finance">Finance</option>
-                                <option value="football">Football</option>
-                                <option value="culture">Culture</option>
-                                <option value="science">Science</option>
-                                <option value="crypto">Crypto</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button onclick="triggerCustomIntel()" class="w-full bg-neon-indigo hover:bg-indigo-600 text-white font-bold text-xs py-3 rounded-xl uppercase tracking-wider transition-all flex items-center justify-center">
-                        <i class="fa-solid fa-brain mr-2"></i> Run Gemini AI Analysis
-                    </button>
-                </div>
+            <button onclick="triggerCustomIntel()" class="mt-10 text-[10px] uppercase tracking-[0.16em] text-sand hover:text-white transition-colors">Analyze →</button>
 
-                <div id="custom-spinner" class="hidden text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-neon-cyan border-t-transparent"></div>
-                    <p class="text-slate-400 text-xs font-mono mt-2">Gemini AI analyzing incentives...</p>
-                </div>
-
-                <div id="custom-results" class="mt-6"></div>
-            </div>
+            <div id="custom-spinner" class="hidden py-16 text-[10px] uppercase tracking-[0.16em] text-faint">Analyzing</div>
+            <div id="custom-results" class="mt-12"></div>
         </div>
 
     </main>
 
-    <!-- Floating Strategic Chat Drawer -->
-    <div id="chat-widget" class="fixed bottom-4 right-4 z-50">
-        <button onclick="toggleChat()" class="bg-gradient-to-tr from-neon-indigo to-neon-cyan text-white p-3.5 rounded-2xl shadow-xl hover:scale-105 transition-all flex items-center space-x-2 border border-indigo-400/30">
-            <i class="fa-solid fa-robot text-lg"></i>
-            <span class="text-xs font-bold hidden sm:inline">AI Strategist</span>
-        </button>
-
-        <div id="chat-drawer" class="hidden fixed bottom-20 right-4 w-96 max-w-[90vw] h-[480px] bg-cyber-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden backdrop-blur-xl">
-            <div class="p-3 bg-cyber-800/80 border-b border-slate-700/60 flex items-center justify-between">
-                <div class="flex items-center space-x-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-neon-emerald animate-pulse"></span>
-                    <span class="text-xs font-bold text-slate-200 uppercase font-mono">Gemini AI Strategist</span>
-                </div>
-                <div class="flex items-center space-x-1">
-                    <button onclick="toggleChat()" class="text-slate-400 hover:text-white p-1 text-sm"><i class="fa-solid fa-xmark"></i></button>
-                </div>
+    <!-- Strategist panel -->
+    <aside id="chat-drawer" class="hidden fixed top-0 right-0 z-50 h-full w-full sm:w-[400px] bg-surface border-l border-line flex flex-col">
+        <div class="h-14 px-5 flex items-center justify-between border-b border-line shrink-0">
+            <div class="flex items-center gap-2.5">
+                <span class="h-1.5 w-1.5 rounded-full bg-gain"></span>
+                <span class="text-[10px] uppercase tracking-[0.16em] text-white">Strategist</span>
             </div>
+            <button onclick="toggleChat()" aria-label="Close" class="text-faint hover:text-white transition-colors text-[15px] leading-none">×</button>
+        </div>
 
-            <!-- Persona Selector -->
-            <div class="px-3 py-2 bg-cyber-950/60 border-b border-slate-800 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400 font-mono">Persona:</span>
-                <div class="flex space-x-1">
-                    <button onclick="setPersona('strategist')" data-persona="strategist" class="persona-btn py-1 px-2 rounded bg-neon-indigo text-white font-semibold">Strategist</button>
-                    <button onclick="setPersona('contrarian')" data-persona="contrarian" class="persona-btn py-1 px-2 rounded bg-cyber-800 text-slate-400 font-semibold hover:text-white">Contrarian</button>
-                    <button onclick="setPersona('futurist')" data-persona="futurist" class="persona-btn py-1 px-2 rounded bg-cyber-800 text-slate-400 font-semibold hover:text-white">Futurist</button>
-                </div>
-            </div>
+        <div class="px-5 py-3 border-b border-line flex items-center gap-5 shrink-0">
+            <span class="text-[10px] uppercase tracking-[0.16em] text-faint">Persona</span>
+            <button onclick="setPersona('strategist')" data-persona="strategist" class="persona-btn text-[11px] text-white">Strategist</button>
+            <button onclick="setPersona('contrarian')" data-persona="contrarian" class="persona-btn text-[11px] text-faint hover:text-white transition-colors">Contrarian</button>
+            <button onclick="setPersona('futurist')" data-persona="futurist" class="persona-btn text-[11px] text-faint hover:text-white transition-colors">Futurist</button>
+        </div>
 
-            <!-- Chat Content -->
-            <div id="chat-messages" class="flex-1 p-3 overflow-y-auto space-y-3 text-xs">
-                <div class="bg-cyber-950 p-3 rounded-xl border border-slate-800 text-slate-300">
-                    <span class="font-bold text-neon-indigo block mb-1">AI Strategist:</span>
-                    Live Gemini AI terminal online. Ask me about leverage, market games, or click <strong>Discuss</strong> on any radar intel item.
-                </div>
-            </div>
-
-            <!-- Input -->
-            <div class="p-3 bg-cyber-950 border-t border-slate-800 flex gap-2">
-                <input type="text" id="chat-input" placeholder="Ask strategist..." onkeydown="if(event.key==='Enter') sendChat()" class="flex-1 bg-cyber-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-neon-indigo">
-                <button onclick="sendChat()" class="bg-neon-indigo hover:bg-indigo-600 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-paper-plane"></i></button>
+        <div id="chat-messages" class="flex-1 overflow-y-auto px-5 py-6 space-y-7 text-[13px]">
+            <div>
+                <div class="text-[10px] uppercase tracking-[0.16em] text-faint">Strategist</div>
+                <p class="mt-1.5 leading-relaxed text-[#d4d4d0]">Ask about leverage, market games, or open any radar item with <span class="text-sand">Discuss</span>.</p>
             </div>
         </div>
-    </div>
 
-    <!-- JS Logic -->
+        <div class="px-5 py-4 border-t border-line shrink-0">
+            <div class="flex items-end gap-3 border-b border-line focus-within:border-sand transition-colors pb-2">
+                <input type="text" id="chat-input" placeholder="Ask" onkeydown="if(event.key==='Enter') sendChat()" class="flex-1 bg-transparent outline-none text-[13px] text-white placeholder-faint">
+                <button onclick="sendChat()" aria-label="Send" class="text-sand hover:text-white transition-colors shrink-0 pb-0.5 text-[13px] leading-none">→</button>
+            </div>
+        </div>
+    </aside>
+
     <script>
         let currentDomain = 'all';
         let currentPersona = 'strategist';
+
+        const TAB_ON = 'tab-btn text-[12px] text-white';
+        const TAB_OFF = 'tab-btn text-[12px] text-dim hover:text-white transition-colors';
+        const DOMAIN_ON = 'domain-btn text-[10px] uppercase tracking-[0.14em] text-white';
+        const DOMAIN_OFF = 'domain-btn text-[10px] uppercase tracking-[0.14em] text-faint hover:text-white transition-colors';
+        const PERSONA_ON = 'persona-btn text-[11px] text-white';
+        const PERSONA_OFF = 'persona-btn text-[11px] text-faint hover:text-white transition-colors';
 
         function getStoredKey() {
             return localStorage.getItem('stay_informed_gemini_key') || '';
@@ -239,9 +226,7 @@
         function getAuthHeaders() {
             const key = getStoredKey();
             const headers = { 'Content-Type': 'application/json' };
-            if (key) {
-                headers['X-Gemini-Key'] = key;
-            }
+            if (key) headers['X-Gemini-Key'] = key;
             return headers;
         }
 
@@ -252,15 +237,15 @@
             const statusMsg = document.getElementById('key-status-msg');
 
             if (!key) {
-                alert('Please enter a Gemini API key.');
+                statusMsg.className = 'text-[12px] text-loss';
+                statusMsg.innerText = 'Paste a key first.';
                 return;
             }
 
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Verifying...`;
-            statusMsg.classList.remove('hidden', 'text-neon-emerald', 'text-rose-400');
-            statusMsg.classList.add('text-slate-400');
-            statusMsg.innerText = 'Calling Google Gemini API to verify key validity...';
+            btn.innerText = 'Verifying';
+            statusMsg.className = 'text-[12px] text-dim';
+            statusMsg.innerText = 'Checking the key with Google...';
 
             try {
                 const res = await fetch('/api/verify-key', {
@@ -268,85 +253,86 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ api_key: key })
                 });
-
                 const data = await res.json();
                 if (res.ok) {
                     localStorage.setItem('stay_informed_gemini_key', key);
                     input.value = '';
-                    updateKeyUI(true, 'Gemini API Key Verified & Active');
-                    statusMsg.className = 'text-xs mt-3 font-mono text-neon-emerald';
-                    statusMsg.innerText = '✓ Success: key verified and saved on the server. You will not be asked again. Refreshing radar with real AI analysis...';
-                    setTimeout(() => {
-                        loadRadar(currentDomain, true);
-                    }, 1000);
+                    updateKeyUI(true, 'Live');
+                    statusMsg.className = 'text-[12px] text-gain';
+                    statusMsg.innerText = 'Key verified and saved. You will not be asked again.';
+                    setTimeout(() => loadRadar(currentDomain, true), 600);
                 } else {
-                    statusMsg.className = 'text-xs mt-3 font-mono text-rose-400';
-                    statusMsg.innerText = '✗ ' + (data.detail || 'Key verification failed.');
+                    statusMsg.className = 'text-[12px] text-loss';
+                    statusMsg.innerText = data.detail || 'That key was rejected.';
                 }
             } catch (err) {
-                statusMsg.className = 'text-xs mt-3 font-mono text-rose-400';
-                statusMsg.innerText = '✗ Connection error during verification: ' + err.message;
+                statusMsg.className = 'text-[12px] text-loss';
+                statusMsg.innerText = 'Could not reach the server: ' + err.message;
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-check"></i> Verify & Activate`;
+                btn.innerText = 'Verify';
             }
         }
 
         async function clearSavedKey() {
             localStorage.removeItem('stay_informed_gemini_key');
-            try {
-                await fetch('/api/key', { method: 'DELETE' });
-            } catch (e) {}
-            updateKeyUI(false, 'No Key Configured');
+            try { await fetch('/api/key', { method: 'DELETE' }); } catch (e) {}
+            updateKeyUI(false, 'Key required');
             const statusMsg = document.getElementById('key-status-msg');
-            statusMsg.className = 'text-xs mt-3 font-mono text-slate-400';
-            statusMsg.innerText = 'Key cleared. Enter your Gemini API key above to run AI analysis.';
+            statusMsg.className = 'text-[12px] text-dim';
+            statusMsg.innerText = 'Key cleared.';
             statusMsg.classList.remove('hidden');
+            document.getElementById('key-panel').open = true;
             document.getElementById('api-key-input').focus();
         }
 
         function updateKeyUI(hasKey, label) {
-            const badge = document.getElementById('key-badge');
+            const dot = document.getElementById('key-dot');
+            const summaryText = document.getElementById('key-summary-text');
             const clearBtn = document.getElementById('clear-key-btn');
             const inputRow = document.getElementById('key-input-row');
+            const panel = document.getElementById('key-panel');
+
             if (hasKey) {
-                badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-neon-emerald border border-emerald-800 font-mono";
-                badge.innerText = '● Live AI Active';
+                dot.className = 'h-1.5 w-1.5 rounded-full bg-gain';
+                summaryText.innerText = label || 'Live';
                 clearBtn.classList.remove('hidden');
                 inputRow.classList.add('hidden');
+                panel.open = false;
             } else {
-                badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-rose-950 text-neon-rose border border-rose-800 font-mono";
-                badge.innerText = '○ Key Required';
+                dot.className = 'h-1.5 w-1.5 rounded-full bg-loss';
+                summaryText.innerText = label || 'Key required';
                 clearBtn.classList.add('hidden');
                 inputRow.classList.remove('hidden');
+                panel.open = true;
             }
         }
 
         async function initKeyStatus() {
             const stored = getStoredKey();
             if (stored) {
-                updateKeyUI(true, 'Stored Key Active');
+                updateKeyUI(true, 'Live');
                 return true;
             }
             try {
                 const res = await fetch('/api/key-status');
                 const data = await res.json();
+                if (data.chat_model) {
+                    document.getElementById('model-tag').innerText =
+                        data.chat_model.replace(/^gemini-/, '').replace(/-/g, ' ').toUpperCase();
+                }
                 if (data.configured) {
-                    updateKeyUI(true, 'Server Environment Key Active');
+                    updateKeyUI(true, 'Live');
                     return true;
                 }
-            } catch(e) {}
-            updateKeyUI(false, 'Key Required');
+            } catch (e) {}
+            updateKeyUI(false, 'Key required');
             return false;
         }
 
         function switchTab(tab) {
             document.querySelectorAll('.tab-btn').forEach(btn => {
-                if (btn.dataset.tab === tab) {
-                    btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-neon-indigo text-white shadow";
-                } else {
-                    btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white";
-                }
+                btn.className = btn.dataset.tab === tab ? TAB_ON : TAB_OFF;
             });
             ['radar', 'debate', 'custom'].forEach(t => {
                 document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -356,11 +342,7 @@
         function switchDomain(domain) {
             currentDomain = domain;
             document.querySelectorAll('.domain-btn').forEach(btn => {
-                if (btn.dataset.domain === domain) {
-                    btn.className = "domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-neon-indigo text-white shadow";
-                } else {
-                    btn.className = "domain-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-cyber-800 text-slate-400 hover:text-white border border-slate-700";
-                }
+                btn.className = btn.dataset.domain === domain ? DOMAIN_ON : DOMAIN_OFF;
             });
             loadRadar(domain);
         }
@@ -375,14 +357,13 @@
                 const res = await fetch('/api/radar/' + domain + (force ? '?refresh=true' : ''), {
                     headers: getAuthHeaders()
                 });
-                
+
                 if (res.status === 401) {
                     const errData = await res.json();
                     container.innerHTML = `
-                        <div class="col-span-1 md:col-span-2 bg-cyber-900 border border-amber-800/80 rounded-2xl p-8 text-center space-y-3">
-                            <i class="fa-solid fa-key text-neon-amber text-3xl"></i>
-                            <h4 class="font-bold text-slate-100">Gemini API Key Required For Real AI Analysis</h4>
-                            <p class="text-xs text-slate-400 max-w-md mx-auto">${errData.detail || 'Paste your Gemini key in the box at the top to let AI analyze real news headlines.'}</p>
+                        <div class="py-20 max-w-md">
+                            <p class="text-[15px] text-white">A Gemini key is required.</p>
+                            <p class="mt-2 text-[13px] text-dim leading-relaxed">Paste one in the field above to run live analysis.</p>
                         </div>
                     `;
                     return;
@@ -398,8 +379,9 @@
             } catch (err) {
                 console.error(err);
                 container.innerHTML = `
-                    <div class="col-span-1 md:col-span-2 bg-cyber-900 border border-rose-900/60 rounded-2xl p-6 text-center text-rose-400 font-mono text-xs">
-                        <i class="fa-solid fa-triangle-exclamation mr-1.5 text-base"></i> Error: ${err.message}
+                    <div class="py-20">
+                        <p class="text-[13px] text-loss leading-relaxed">${err.message}</p>
+                        <button onclick="loadRadar(currentDomain, true)" class="mt-4 text-[10px] uppercase tracking-[0.16em] text-dim hover:text-white transition-colors">Try again ↻</button>
                     </div>
                 `;
             } finally {
@@ -412,40 +394,43 @@
             container.innerHTML = '';
 
             if (!items || items.length === 0) {
-                container.innerHTML = `<p class="col-span-2 text-center text-slate-500 py-12 text-xs font-mono">No live items available.</p>`;
+                container.innerHTML = `<p class="py-20 text-[13px] text-faint">Nothing on the radar right now.</p>`;
                 return;
             }
 
             items.forEach((item) => {
                 const intel = item.intel || {};
-                const card = document.createElement('div');
-                card.className = "bg-cyber-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-neon-indigo/50 transition-all shadow-xl group";
+                const card = document.createElement('article');
+                card.className = 'py-10 first:pt-0 group';
                 card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between text-xs mb-3 font-mono">
-                            <span class="text-neon-cyan bg-cyan-950/60 px-2.5 py-1 rounded-full border border-cyan-900/50">${item.source}</span>
-                            <a href="${item.link}" target="_blank" class="text-slate-400 hover:text-white flex items-center"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Source</a>
-                        </div>
-                        <h3 class="font-bold text-sm sm:text-base mb-2 group-hover:text-indigo-300 transition-colors">${item.title}</h3>
-                        <p class="text-xs text-slate-400 mb-4 line-clamp-2">${item.summary}</p>
-                        
-                        <div class="bg-indigo-950/30 border border-indigo-900/50 rounded-xl p-3.5 space-y-2 mb-4">
-                            <div class="text-[11px] font-black text-neon-amber uppercase tracking-wider font-mono flex items-center">
-                                <i class="fa-solid fa-bolt mr-1.5"></i> ${intel.headline_verdict || 'AI Verdict'}
-                            </div>
-                            <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-neon-cyan">Underground Reality:</strong> ${intel.underground_reality || ''}</p>
-                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-indigo-900/40 text-[11px]">
-                                <div><strong class="text-neon-emerald">Gain:</strong> ${intel.gainers || ''}</div>
-                                <div><strong class="text-rose-400">Loss:</strong> ${intel.losers || ''}</div>
-                            </div>
-                        </div>
+                    <div class="flex items-center gap-3 text-[10px] uppercase tracking-[0.16em]">
+                        <span class="text-dim">${item.source || 'Unknown'}</span>
+                        <span class="h-px flex-1 bg-line"></span>
+                        <a href="${item.link}" target="_blank" rel="noopener" class="text-faint hover:text-white transition-colors">Source ↗</a>
                     </div>
-                    
-                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
-                        <span class="text-[10px] text-slate-400 font-mono italic">" ${intel.tactical_angle || ''} "</span>
-                        <button onclick="discussItem('${item.title.replace(/'/g, "\\'")}')" class="bg-cyber-800 hover:bg-cyber-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg border border-slate-700 transition-colors flex items-center">
-                            <i class="fa-solid fa-comments mr-1 text-neon-indigo"></i> Discuss
-                        </button>
+
+                    <h3 class="mt-5 text-[20px] leading-snug font-light text-white tracking-tight group-hover:text-sand transition-colors">${item.title}</h3>
+                    <p class="mt-2.5 text-[13px] leading-relaxed text-faint">${item.summary || ''}</p>
+
+                    <div class="mt-6">
+                        <div class="text-[10px] uppercase tracking-[0.16em] text-sand">${intel.headline_verdict || 'Verdict'}</div>
+                        <p class="mt-2 text-[14px] leading-relaxed text-[#d4d4d0]">${intel.underground_reality || ''}</p>
+                    </div>
+
+                    <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <dt class="text-[10px] uppercase tracking-[0.16em] text-faint">Gains</dt>
+                            <dd class="mt-1.5 text-[12px] leading-relaxed text-dim">${intel.gainers || ''}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-[10px] uppercase tracking-[0.16em] text-faint">Loses</dt>
+                            <dd class="mt-1.5 text-[12px] leading-relaxed text-dim">${intel.losers || ''}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="mt-6 flex items-start justify-between gap-6">
+                        <p class="text-[12px] italic leading-relaxed text-faint">${intel.tactical_angle || ''}</p>
+                        <button onclick="discussItem('${item.title.replace(/'/g, "\\'")}')" class="shrink-0 text-[10px] uppercase tracking-[0.16em] text-dim hover:text-sand transition-colors">Discuss →</button>
                     </div>
                 `;
                 container.appendChild(card);
@@ -469,33 +454,32 @@
                 });
 
                 if (res.status === 401) {
-                    alert('Please verify your Gemini API key in the top box first.');
+                    results.innerHTML = `<p class="text-[13px] text-dim">Add a Gemini key first.</p>`;
                     return;
                 }
-
                 if (!res.ok) {
                     const err = await res.json();
                     throw new Error(err.detail || 'Debate failed');
                 }
 
                 const data = await res.json();
-                let html = `<div class="space-y-4">`;
-                data.turns.forEach((turn) => {
+                const turns = Array.isArray(data.turns) ? data.turns : [];
+                if (!turns.length) {
+                    results.innerHTML = `<p class="text-[13px] text-faint">No turns came back. Try again.</p>`;
+                    return;
+                }
+                results.innerHTML = turns.map(turn => {
                     const isLobbyist = turn.speaker.includes('Lobbyist');
-                    html += `
-                        <div class="p-4 rounded-xl border ${isLobbyist ? 'bg-amber-950/20 border-amber-900/50' : 'bg-cyan-950/20 border-cyan-900/50'}">
-                            <span class="text-xs font-black uppercase font-mono tracking-wider ${isLobbyist ? 'text-neon-amber' : 'text-neon-cyan'} block mb-1">
-                                <i class="fa-solid ${isLobbyist ? 'fa-briefcase' : 'fa-gear'} mr-1.5"></i> ${turn.speaker}
-                            </span>
-                            <p class="text-xs text-slate-200 leading-relaxed">${turn.statement}</p>
+                    return `
+                        <div>
+                            <div class="text-[10px] uppercase tracking-[0.16em] ${isLobbyist ? 'text-loss' : 'text-gain'}">${turn.speaker}</div>
+                            <p class="mt-2 text-[14px] leading-relaxed text-[#d4d4d0]">${turn.statement}</p>
                         </div>
                     `;
-                });
-                html += `</div>`;
-                results.innerHTML = html;
+                }).join('');
             } catch (err) {
                 console.error(err);
-                results.innerHTML = `<p class="text-rose-400 font-mono text-xs text-center">Debate generation failed: ${err.message}</p>`;
+                results.innerHTML = `<p class="text-[13px] text-loss">${err.message}</p>`;
             } finally {
                 spinner.classList.add('hidden');
             }
@@ -508,7 +492,7 @@
             const domain = document.getElementById('custom-domain').value;
 
             if (!title) {
-                alert('Please enter a headline or title.');
+                document.getElementById('custom-title').focus();
                 return;
             }
 
@@ -525,10 +509,9 @@
                 });
 
                 if (res.status === 401) {
-                    alert('Please enter and verify your Gemini API key at the top first.');
+                    resultBox.innerHTML = `<p class="text-[13px] text-dim">Add a Gemini key first.</p>`;
                     return;
                 }
-
                 if (!res.ok) {
                     const err = await res.json();
                     throw new Error(err.detail || 'Analysis failed');
@@ -538,38 +521,39 @@
                 const intel = data.intel;
 
                 resultBox.innerHTML = `
-                    <div class="bg-cyber-950 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                            <span class="text-xs font-mono text-neon-cyan uppercase tracking-wider">${domain} Analysis</span>
-                            <span class="text-xs font-mono text-neon-amber font-bold">${intel.headline_verdict}</span>
+                    <div class="border-t border-line pt-8">
+                        <div class="text-[10px] uppercase tracking-[0.16em] text-sand">${intel.headline_verdict || 'Verdict'}</div>
+
+                        <div class="mt-8">
+                            <div class="text-[10px] uppercase tracking-[0.16em] text-faint">Mainstream spin</div>
+                            <p class="mt-2 text-[13px] leading-relaxed text-dim">${intel.mainstream_spin || ''}</p>
                         </div>
-                        <div>
-                            <h4 class="text-xs font-mono text-slate-400 mb-1">MAINSTREAM SPIN</h4>
-                            <p class="text-xs text-slate-200 bg-cyber-900 p-3 rounded-xl border border-slate-800">${intel.mainstream_spin}</p>
+
+                        <div class="mt-8">
+                            <div class="text-[10px] uppercase tracking-[0.16em] text-faint">Underground reality</div>
+                            <p class="mt-2 text-[14px] leading-relaxed text-[#d4d4d0]">${intel.underground_reality || ''}</p>
                         </div>
-                        <div>
-                            <h4 class="text-xs font-mono text-neon-cyan mb-1">UNDERGROUND REALITY</h4>
-                            <p class="text-xs text-slate-100 bg-indigo-950/40 p-3 rounded-xl border border-indigo-900/60">${intel.underground_reality}</p>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3 text-xs">
-                            <div class="bg-emerald-950/20 border border-emerald-900/40 p-3 rounded-xl">
-                                <span class="font-bold text-neon-emerald block mb-1">WHO PROFITS</span>
-                                <p class="text-slate-300 text-[11px]">${intel.gainers}</p>
+
+                        <dl class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <dt class="text-[10px] uppercase tracking-[0.16em] text-faint">Profits</dt>
+                                <dd class="mt-1.5 text-[12px] leading-relaxed text-dim">${intel.gainers || ''}</dd>
                             </div>
-                            <div class="bg-rose-950/20 border border-rose-900/40 p-3 rounded-xl">
-                                <span class="font-bold text-rose-400 block mb-1">WHO ABSORBS FRICTION</span>
-                                <p class="text-slate-300 text-[11px]">${intel.losers}</p>
+                            <div>
+                                <dt class="text-[10px] uppercase tracking-[0.16em] text-faint">Absorbs friction</dt>
+                                <dd class="mt-1.5 text-[12px] leading-relaxed text-dim">${intel.losers || ''}</dd>
                             </div>
-                        </div>
-                        <div class="bg-cyber-900 p-3 rounded-xl border border-slate-800 text-xs">
-                            <span class="font-bold text-slate-300 block mb-1">TACTICAL TALKING POINT:</span>
-                            <p class="text-slate-400 italic">"${intel.tactical_angle}"</p>
+                        </dl>
+
+                        <div class="mt-8 border-t border-line pt-6">
+                            <div class="text-[10px] uppercase tracking-[0.16em] text-faint">Talking point</div>
+                            <p class="mt-2 text-[13px] italic leading-relaxed text-dim">${intel.tactical_angle || ''}</p>
                         </div>
                     </div>
                 `;
             } catch (err) {
                 console.error(err);
-                resultBox.innerHTML = `<p class="text-rose-400 font-mono text-xs text-center">Analysis failed: ${err.message}</p>`;
+                resultBox.innerHTML = `<p class="text-[13px] text-loss">${err.message}</p>`;
             } finally {
                 spinner.classList.add('hidden');
             }
@@ -582,21 +566,18 @@
         function setPersona(persona) {
             currentPersona = persona;
             document.querySelectorAll('.persona-btn').forEach(btn => {
-                if (btn.dataset.persona === persona) {
-                    btn.className = "persona-btn py-1 px-2 rounded bg-neon-indigo text-white font-semibold";
-                } else {
-                    btn.className = "persona-btn py-1 px-2 rounded bg-cyber-800 text-slate-400 font-semibold hover:text-white";
-                }
+                btn.className = btn.dataset.persona === persona ? PERSONA_ON : PERSONA_OFF;
             });
         }
 
         function discussItem(title) {
-            toggleChat();
+            const drawer = document.getElementById('chat-drawer');
+            if (drawer.classList.contains('hidden')) toggleChat();
             const chatMessages = document.getElementById('chat-messages');
             chatMessages.innerHTML += `
-                <div class="bg-cyber-950 p-3 rounded-xl border border-indigo-900 text-slate-300">
-                    <span class="font-bold text-neon-indigo block mb-1">Terminal AI:</span>
-                    Context loaded: <strong>"${title}"</strong>. Let's dissect the leverage and incentives. What's your take?
+                <div>
+                    <div class="text-[10px] uppercase tracking-[0.16em] text-faint">Strategist</div>
+                    <p class="mt-1.5 leading-relaxed text-[#d4d4d0]">Loaded: <span class="text-white">${title}</span>. Where is the leverage, and who pays for it?</p>
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -609,9 +590,9 @@
 
             const chatMessages = document.getElementById('chat-messages');
             chatMessages.innerHTML += `
-                <div class="bg-cyber-950 p-3 rounded-xl border border-slate-800 ml-4 text-slate-200">
-                    <span class="font-bold text-neon-cyan block mb-1">You:</span>
-                    ${query}
+                <div class="text-right">
+                    <div class="text-[10px] uppercase tracking-[0.16em] text-faint">You</div>
+                    <p class="mt-1.5 leading-relaxed text-white">${query}</p>
                 </div>
             `;
             input.value = '';
@@ -619,16 +600,16 @@
 
             const bubbleId = 'chat-reply-' + Date.now();
             chatMessages.innerHTML += `
-                <div id="${bubbleId}" class="bg-cyber-950 p-3.5 rounded-xl border border-slate-800 text-slate-300">
-                    <span class="font-bold text-neon-indigo block mb-1">${currentPersona.toUpperCase()} AI:</span>
-                    <div class="whitespace-pre-line" data-content><span class="text-slate-500 font-mono text-[11px]"><i class="fa-solid fa-spinner animate-spin mr-1.5"></i><span data-spinner>Live Gemini thinking...</span></span></div>
+                <div id="${bubbleId}">
+                    <div class="text-[10px] uppercase tracking-[0.16em] text-faint">${currentPersona}</div>
+                    <div class="mt-1.5 leading-relaxed text-[#d4d4d0] whitespace-pre-line" data-content><span class="text-faint"><span data-spinner>Thinking</span></span></div>
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
             const target = document.querySelector(`#${bubbleId} [data-content]`);
             let text = '';
-            let statusText = 'Live Gemini thinking...';
+            let statusText = 'Thinking';
             const startedAt = Date.now();
             const ticker = setInterval(() => {
                 const sp = target.querySelector('[data-spinner]');
@@ -643,7 +624,8 @@
                 });
 
                 if (res.status === 401) {
-                    target.innerHTML = `<span class="text-neon-amber">Gemini API Key required. Please verify your key at the top of the dashboard.</span>`;
+                    clearInterval(ticker);
+                    target.innerHTML = `<span class="text-sand">Add a Gemini key to continue.</span>`;
                     return;
                 }
                 if (!res.ok || !res.body) {
@@ -673,16 +655,16 @@
                             chatMessages.scrollTop = chatMessages.scrollHeight;
                         } else if (evt.error) {
                             clearInterval(ticker);
-                            target.innerHTML = `<span class="text-rose-400">Transmission error: ${evt.error}</span>`;
+                            target.innerHTML = `<span class="text-loss">${evt.error}</span>`;
                         } else if (evt.status && !text) {
                             statusText = evt.status;
                         }
                     }
                 }
-                if (!text) target.textContent = '(no response)';
+                if (!text) target.textContent = 'No response.';
             } catch (err) {
                 console.error(err);
-                target.innerHTML = `<span class="text-rose-400">Transmission error: ${err.message}</span>`;
+                target.innerHTML = `<span class="text-loss">${err.message}</span>`;
             } finally {
                 clearInterval(ticker);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
